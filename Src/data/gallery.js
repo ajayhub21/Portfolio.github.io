@@ -1,111 +1,34 @@
-// Gallery photos data - mock Instagram-style photos
-// Replace these with your actual Instagram photos or any gallery images
-export const galleryPhotos = [
-  {
-    id: 1,
-    src: import.meta.env.BASE_URL + 'images/ajay.png',
-    alt: 'Profile photo',
-    caption: 'Living my best life 💫',
-    likes: 124,
-    date: '2024-01-15',
-  },
-  {
-    id: 2,
-    src: import.meta.env.BASE_URL + 'images/ajay2.png',
-    alt: 'Developer at work',
-    caption: 'Code. Create. Repeat. 💻',
-    likes: 89,
-    date: '2024-02-20',
-  },
-  {
-    id: 3,
-    src: import.meta.env.BASE_URL + 'images/about-img.jpg',
-    alt: 'About me',
-    caption: 'Behind the scenes 🎬',
-    likes: 156,
-    date: '2024-03-10',
-  },
-  {
-    id: 4,
-    src: import.meta.env.BASE_URL + 'images/img-1.jpg',
-    alt: 'Project showcase',
-    caption: 'New project dropped! 🚀',
-    likes: 203,
-    date: '2024-04-05',
-  },
-  {
-    id: 5,
-    src: import.meta.env.BASE_URL + 'images/img-2.png',
-    alt: 'E-commerce dashboard',
-    caption: 'Building something amazing ✨',
-    likes: 178,
-    date: '2024-05-12',
-  },
-  {
-    id: 6,
-    src: import.meta.env.BASE_URL + 'images/img-3.png',
-    alt: 'Java application',
-    caption: 'Java vibes ☕',
-    likes: 142,
-    date: '2024-06-18',
-  },
-  {
-    id: 7,
-    src: import.meta.env.BASE_URL + 'images/img-4.png',
-    alt: 'Product management tool',
-    caption: 'Managing products like a pro 📊',
-    likes: 95,
-    date: '2024-07-22',
-  },
-  {
-    id: 8,
-    src: import.meta.env.BASE_URL + 'images/img-5.png',
-    alt: 'Responsive web app',
-    caption: 'Responsive design matters 📱',
-    likes: 167,
-    date: '2024-08-30',
-  },
-  {
-    id: 9,
-    src: import.meta.env.BASE_URL + 'images/img-6.png',
-    alt: 'Database system',
-    caption: 'Data is the new oil 🛢️',
-    likes: 113,
-    date: '2024-09-15',
-  },
-  {
-    id: 10,
-    src: import.meta.env.BASE_URL + 'images/home-img.png',
-    alt: 'Home setup',
-    caption: 'My workspace setup 🖥️',
-    likes: 231,
-    date: '2024-10-01',
-  },
-  {
-    id: 11,
-    src: import.meta.env.BASE_URL + 'images/baby.jpg',
-    alt: 'Memories',
-    caption: 'Precious moments ❤️',
-    likes: 312,
-    date: '2024-11-08',
-  },
-  {
-    id: 12,
-    src: import.meta.env.BASE_URL + 'images/ajay.png',
-    alt: 'Another day',
-    caption: 'Stay hungry, stay foolish 🌟',
-    likes: 198,
-    date: '2024-12-25',
-  },
-]
+import galleryImageFiles from 'virtual:gallery-images'
 
-// Instagram profile info
+const baseUrl = import.meta.env.BASE_URL
+
+const toTitle = (fileName) => {
+  const withoutExtension = fileName.replace(/\.[^/.]+$/, '')
+  const cleaned = withoutExtension
+    .replace(/^gallery-/, '')
+    .replace(/-root$/, '')
+    .replace(/^\d+_?/, '')
+    .replace(/[_-]+/g, ' ')
+    .replace(/\b\w/g, (char) => char.toUpperCase())
+
+  return cleaned || 'Gallery Photo'
+}
+
+export const galleryPhotos = galleryImageFiles.map((fileName, index) => ({
+  id: index + 1,
+  src: `${baseUrl}images/${encodeURI(fileName)}`,
+  alt: toTitle(fileName),
+  caption: toTitle(fileName),
+  likes: 80 + index * 17,
+  date: '2026-05-10',
+}))
+
 export const instagramProfile = {
   username: 'ajay.__.aj',
   fullName: 'Ajay R',
-  bio: 'Developer | Creator | Dreamer\n💻 Full Stack Dev\n📍 Nagapattinam, India',
-  profilePic: import.meta.env.BASE_URL + 'images/ajay2.png',
-  posts: 12,
+  bio: 'Developer | Creator | Dreamer\nFrontend Developer (React.js)\nChennai, India',
+  profilePic: `${baseUrl}images/ajay2.png`,
+  posts: galleryPhotos.length,
   followers: '1.2K',
   following: 456,
   instagramUrl: 'https://www.instagram.com/ajay.__.aj/',

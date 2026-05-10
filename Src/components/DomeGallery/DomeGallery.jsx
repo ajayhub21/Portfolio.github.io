@@ -76,7 +76,7 @@ function buildItems(pool, seg) {
     return { src: image.src || '', alt: image.alt || '' };
   });
 
-  const usedImages = Array.from({ length: totalSlots }, (_, i) => normalizedImages[i % normalizedImages.length]);
+  const usedImages = normalizedImages.slice(0, totalSlots);
 
   for (let i = 1; i < usedImages.length; i++) {
     if (usedImages[i].src === usedImages[i - 1].src) {
@@ -91,7 +91,16 @@ function buildItems(pool, seg) {
     }
   }
 
-  return coords.map((c, i) => ({
+  const visibleCoords = [...coords]
+    .sort((a, b) => {
+      const aScore = Math.abs(a.x) + Math.abs(a.y) * 1.6;
+      const bScore = Math.abs(b.x) + Math.abs(b.y) * 1.6;
+      return aScore - bScore;
+    })
+    .slice(0, usedImages.length)
+    .sort((a, b) => a.x - b.x || a.y - b.y);
+
+  return visibleCoords.map((c, i) => ({
     ...c,
     src: usedImages[i].src,
     alt: usedImages[i].alt
@@ -390,7 +399,7 @@ export default function DomeGallery({
       const originalImg = overlay.querySelector('img');
       if (originalImg) {
         const img = originalImg.cloneNode();
-        img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+        img.style.cssText = 'width:100%;height:100%;object-fit:contain;object-position:center;';
         animatingOverlay.appendChild(img);
       }
       overlay.remove();

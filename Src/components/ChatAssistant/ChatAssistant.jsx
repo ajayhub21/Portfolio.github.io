@@ -89,7 +89,7 @@ const ChatAssistant = () => {
               initial={{ scale: 0.8, opacity: 0 }} 
               animate={{ scale: 1, opacity: 1 }} 
               exit={{ scale: 0.8, opacity: 0 }}
-              style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', borderRadius: '50%', transform: 'scale(0.85)' }}
+              className={styles.buttonAvatar}
             />
           )}
         </AnimatePresence>
@@ -171,19 +171,18 @@ const ChatAssistant = () => {
             </div>
 
             {/* Quick Actions */}
-            {messages.length <= 1 && (
-              <div className={styles.quickActions}>
-                {quickActions.map((action) => (
-                  <button
-                    key={action.label}
-                    className={styles.quickBtn}
-                    onClick={() => handleQuickAction(action.message)}
-                  >
-                    {action.label}
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className={styles.quickActions} aria-label="Suggested questions">
+              {quickActions.map((action) => (
+                <button
+                  key={action.label}
+                  className={styles.quickBtn}
+                  onClick={() => handleQuickAction(action.message)}
+                  disabled={responseMutation.isPending}
+                >
+                  {action.label}
+                </button>
+              ))}
+            </div>
 
             {/* Input */}
             <form className={styles.inputArea} onSubmit={handleSubmit}>

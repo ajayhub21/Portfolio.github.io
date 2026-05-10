@@ -223,10 +223,10 @@ const Hero = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 1.9 }}
           >
-            <MagneticButton size="lg" onClick={() => scrollTo('about')}>
+            <MagneticButton size="lg" className={styles.ctaButton} onClick={() => scrollTo('about')}>
               About Me <FaArrowDown />
             </MagneticButton>
-            <MagneticButton variant="outline" size="lg" href={personalInfo.resumeUrl} download="AjayCV">
+            <MagneticButton variant="outline" size="lg" className={styles.ctaButton} href={personalInfo.resumeUrl} download="AjayCV.pdf">
               Download CV
             </MagneticButton>
           </motion.div>

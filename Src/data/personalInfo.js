@@ -16,7 +16,7 @@ export const personalInfo = {
   country: 'India (Open to Relocation)',
   profileImage: import.meta.env.BASE_URL + 'images/ajay2.png',
   aboutImage: import.meta.env.BASE_URL + 'images/ajay.png',
-  resumeUrl: import.meta.env.BASE_URL + 'assets/AjayCV.docx',
+  resumeUrl: import.meta.env.BASE_URL + 'assets/AjayCV.pdf',
 
   // Bio text from the original site
   heroBio:

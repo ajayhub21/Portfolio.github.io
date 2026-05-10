@@ -1,65 +1,98 @@
 // Chat assistant data - Tessa's knowledge base about Ajay
-// Update this file with your real information
 
 export const assistantProfile = {
   name: 'Tessa',
   role: 'Personal AI Assistant',
-  avatar: import.meta.env.BASE_URL + 'images/tessa-avatar.png',
-  greeting: "Hi there! 👋 I'm Tessa, Ajay's personal AI assistant. How can I help you today?",
+  avatar: import.meta.env.BASE_URL + 'images/MyAvatar.png',
+  greeting: "Hi there! I'm Tessa, Ajay's personal AI assistant. Ask me about his skills, experience, projects, resume, or contact details.",
 }
 
-// Predefined responses keyed by intent
 export const chatResponses = {
   greeting: {
     keywords: ['hi', 'hello', 'hey', 'whats up', 'good morning', 'good evening'],
-    response: "Hey there! 😊 I'm Tessa, Ajay's personal AI assistant. Feel free to ask me anything about Ajay — his skills, projects, experience, or how to get in touch!",
+    response: "Hey! I'm Tessa, Ajay's personal AI assistant. I can help you quickly understand Ajay's frontend experience, React skills, projects, resume, and contact details.",
   },
   identity: {
     keywords: ['who are you', 'what are you', 'your name', 'introduce yourself', 'about you'],
-    response: "I'm Tessa ✨ — Ajay's personal AI assistant built right into his portfolio! I can tell you all about Ajay's skills, projects, experience, and how to contact him. Just ask away!",
+    response: "I'm Tessa, Ajay's portfolio assistant. Think of me as a quick guide for recruiters, collaborators, and visitors who want a clean summary of Ajay R and his work.",
   },
   about: {
-    keywords: ['who is ajay', 'tell me about ajay', 'about ajay', 'about him', 'who is he', 'about you owner'],
-    response: "Ajay R is a passionate developer from Nagapattinam, Tamil Nadu 🇮🇳. He completed his BTech in Information Technology from Panimalar Institute of Technology with 84%. He's currently an Intern at Infosys. Ajay is a quick learner who believes in smart work and takes every challenge head-on! 💪",
+    keywords: ['who is ajay', 'tell me about ajay', 'about ajay', 'about him', 'who is he', 'profile', 'summary'],
+    response: "Ajay R is a Frontend Developer focused on React.js. He has 3+ years of experience building scalable, responsive web applications with React, JavaScript, HTML, CSS, Redux, React Query, API integration, and real-time features.",
+  },
+  currentRole: {
+    keywords: ['current role', 'current job', 'company', 'tcs', 'where does he work', 'working now'],
+    response: "Ajay currently works as a Frontend Developer at Tata Consultancy Services (TCS), Chennai. His work includes reusable UI components, SPA development, API integration, real-time notifications, and frontend testing.",
   },
   skills: {
-    keywords: ['skills', 'technologies', 'tech stack', 'what can he do', 'programming', 'languages'],
-    response: "Ajay's tech arsenal includes:\n\n🌐 **Web Development** — HTML5, CSS3, JavaScript, React.js\n☕ **Java** — OOP, Application Development\n🐘 **PHP & MySQL** — Backend & Database\n🎨 **Web Design** — UI/UX, Responsive Design\n🎬 **Video Editing** — Content Creation\n🔧 **Tools** — Git, VS Code\n\nHe's always learning and expanding his skill set!",
+    keywords: ['skills', 'technologies', 'tech stack', 'what can he do', 'programming', 'languages', 'tools'],
+    response: "Ajay's core skills include:\n\n**Frontend:** React.js, Hooks, Context API, JavaScript ES6+, HTML5, CSS3\n**State and data:** Redux, React Query, Axios\n**Backend basics:** Node.js, Express.js, MongoDB\n**Cloud and realtime:** Microsoft Azure, SignalR, Azure Web PubSub\n**Testing:** Jest, Vitest, React Testing Library\n**Tools:** Git, GitHub, VS Code, TortoiseSVN",
+  },
+  react: {
+    keywords: ['react', 'reactjs', 'hooks', 'context api', 'redux', 'react query', 'spa'],
+    response: "React is Ajay's strongest area. He builds component-based interfaces using React.js, Hooks, Context API, Redux, React Router, and React Query. He focuses on clean reusable components, responsive layouts, and practical state/data handling.",
+  },
+  realtime: {
+    keywords: ['real time', 'realtime', 'signalr', 'webpubsub', 'web pubsub', 'notifications'],
+    response: "Ajay has hands-on experience with real-time frontend features. He implemented real-time notifications using SignalR and worked with Azure Web PubSub, including auto group join and reconnect behavior.",
+  },
+  testing: {
+    keywords: ['testing', 'test', 'jest', 'vitest', 'rtl', 'react testing library', 'coverage'],
+    response: "Ajay is comfortable testing React applications with Jest, Vitest, and React Testing Library. In his TCS work, he has worked toward strong test coverage and reliable frontend behavior.",
   },
   projects: {
-    keywords: ['projects', 'work', 'portfolio', 'what has he built', 'showcase'],
-    response: "Here are some of Ajay's notable projects:\n\n🏠 **Portfolio Website** — Personal site with custom cursor effects\n🛒 **E-Commerce Platform** — Full-stack with PHP/MySQL\n☕ **Java Application** — Data processing tool (Oneyes Technologies)\n📋 **Product Management Tool** — Built at Megam Solutions\n📱 **Responsive Web App** — Modern front-end showcase\n🗄️ **Database Management System** — Built at Ciarpro Tech\n\nScroll up to the Projects section to see them in action!",
+    keywords: ['projects', 'work', 'portfolio', 'what has he built', 'showcase', 'built'],
+    response: "Ajay's projects include:\n\n**Portfolio Website:** A React portfolio with theme switching, animations, chatbot, custom visuals, and responsive sections.\n**Task Management System:** Role-based task tracking with categories, login, and status updates using PHP and MySQL.\n**Population Trend Prediction:** A data-focused machine learning project involving preprocessing and forecasting.",
   },
   experience: {
     keywords: ['experience', 'internship', 'job', 'career', 'work history', 'education'],
-    response: "Ajay's journey so far:\n\n🎓 **Education:**\n• Class 10th — 88% (Amritha Vidyalyam CBSE)\n• Class 12th — 64.3% (Amritha Vidyalyam CBSE)\n• BTech IT — 84% (Panimalar Institute of Technology)\n\n💼 **Work Experience:**\n• Java Development — Oneyes Technologies (2019)\n• Product Development — Megam Solutions (2020)\n• PHP/MySQL — Ciarpro Tech Pvt Ltd (2021)\n• Current: Intern at Infosys",
+    response: "Ajay's experience includes:\n\n**TCS, Chennai:** Frontend Developer from July 2022 to present.\n**Megam Solutions:** Frontend Developer internship focused on responsive UI.\n**Ciarpro Tech Pvt Limited:** Web Developer internship building a task management system.\n**Education:** BTech Information Technology from Panimalar Institute of Technology, Chennai.",
+  },
+  strengths: {
+    keywords: ['strength', 'strengths', 'why hire', 'hire him', 'best at', 'good at', 'advantages'],
+    response: "Ajay's strengths are practical React development, responsive UI implementation, API integration, real-time feature work, testing discipline, and cross-functional collaboration. He is especially suited for frontend roles where clean UI and reliable app behavior matter.",
+  },
+  goals: {
+    keywords: ['goal', 'goals', 'short term', 'long term', 'future', 'ambition'],
+    response: "Ajay's short-term goal is to grow on a platform where he can keep improving his career. Long term, he wants to be well settled with his family and enjoy life with them.",
+  },
+  location: {
+    keywords: ['location', 'where is he from', 'city', 'relocation', 'chennai', 'country'],
+    response: "Ajay is based in Chennai, Tamil Nadu, India, and he is open to relocation. You can find more details in the About section of this portfolio.",
   },
   contact: {
-    keywords: ['contact', 'email', 'phone', 'reach', 'hire', 'connect', 'get in touch'],
-    response: "You can reach Ajay through:\n\n📧 **Email:** rajaybe@gmail.com\n📱 **Phone:** 9787105400\n📍 **Location:** Nagapattinam, Tamil Nadu, India\n\n🔗 **Social Media:**\n• LinkedIn: linkedin.com/in/ajay-aj-474432187\n• Instagram: @ajay.__.aj\n• Twitter: @Ajayajkannan004\n\nOr just scroll down to the Contact section and send a message! 📬",
+    keywords: ['contact', 'email', 'phone', 'reach', 'connect', 'get in touch', 'linkedin', 'instagram'],
+    response: "You can contact Ajay through:\n\n**Email:** rajaybe@gmail.com\n**Phone:** +91-9787105400\n**LinkedIn:** linkedin.com/in/ajay-aj-474432187\n**Instagram:** @ajay.__.aj\n\nYou can also use the Contact section on this portfolio.",
   },
   resume: {
-    keywords: ['resume', 'cv', 'download', 'qualification'],
-    response: "You can download Ajay's CV right from the About section! Click the 'Download CV' button to get his latest resume. It includes his education, skills, and work experience details. 📄",
+    keywords: ['resume', 'cv', 'download', 'qualification', 'pdf'],
+    response: "Ajay's latest CV is available as **AjayCV.pdf**. Use the **Download CV** button in the Hero or About section to download it.",
   },
   hobbies: {
     keywords: ['hobbies', 'interests', 'fun', 'free time', 'passion', 'sports', 'cricket', 'player'],
-    response: "Besides coding, Ajay enjoys:\n\n🏸 **Sports:** Playing Shuttle and Cricket\n🏏 **Favorite Player:** MS Dhoni\n🎬 **Creative:** Video Editing & Content Creation\n🎨 **Design:** UI/UX\n\nHe's always curious and loves staying active!",
+    response: "Outside work, Ajay enjoys shuttle, cricket, video editing, and UI/UX design. He also likes creative work that mixes visuals, interaction, and technology.",
+  },
+  availability: {
+    keywords: ['available', 'availability', 'open to work', 'opportunity', 'job opportunity'],
+    response: "Ajay is open to strong frontend opportunities, especially roles involving React.js, responsive UI, scalable web apps, API integration, and real-time frontend features.",
   },
   thanks: {
     keywords: ['thanks', 'thank you', 'awesome', 'great', 'nice', 'cool', 'helpful'],
-    response: "You're welcome! 😊 I'm always here to help. If you have any more questions about Ajay or his work, just ask! Have a wonderful day! ✨",
+    response: "You're welcome. Ask me anything else about Ajay's skills, experience, projects, resume, or contact details.",
   },
   default: {
-    response: "That's an interesting question! 🤔 I'm Tessa, and I know a lot about Ajay. Try asking me about:\n\n• His **skills** & tech stack\n• His **projects** & portfolio\n• His **experience** & education\n• How to **contact** him\n• His **resume** / CV\n\nOr just say hi! 👋",
+    response: "I may not have that exact detail yet, but I can help with Ajay's **skills**, **React experience**, **projects**, **TCS work**, **resume**, **goals**, **location**, or **contact details**.",
   },
 }
 
-// Quick action buttons shown in chat
 export const quickActions = [
-  { label: '👋 Who are you?', message: 'Who are you?' },
-  { label: '🛠️ Skills', message: 'What are your skills?' },
-  { label: '📁 Projects', message: 'Tell me about your projects' },
-  { label: '📞 Contact', message: 'How can I contact you?' },
-  { label: '🎓 Experience', message: 'Tell me about your experience' },
+  { label: 'About Ajay', message: 'Tell me about Ajay' },
+  { label: 'React Skills', message: 'What are his React skills?' },
+  { label: 'TCS Work', message: 'What is his current role?' },
+  { label: 'Projects', message: 'Tell me about his projects' },
+  { label: 'Real-time Work', message: 'Tell me about his real-time work' },
+  { label: 'Testing', message: 'What testing experience does he have?' },
+  { label: 'Why Hire?', message: 'Why should someone hire him?' },
+  { label: 'Resume', message: 'Where can I download his resume?' },
+  { label: 'Contact', message: 'How can I contact Ajay?' },
 ]

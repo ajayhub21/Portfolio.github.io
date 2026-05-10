@@ -243,6 +243,11 @@
   display: inline-block;
 }
 
+.ctaButton {
+  width: 180px;
+  max-width: 100%;
+}
+
 /* ===================
    CONTENT LAYER
    =================== */
@@ -501,6 +506,8 @@
 @media (max-width: 480px) {
   .name { font-size: var(--font-4xl); }
   .cta { flex-direction: row; justify-content: center; }
+  .magneticWrap { flex: 1 1 180px; max-width: 220px; }
+  .ctaButton { width: 100%; }
 
   .sunWrapper,
   .moonWrapper {

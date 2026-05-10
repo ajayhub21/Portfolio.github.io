@@ -69,9 +69,11 @@ const About = () => {
                 ))}
               </div>
 
-              <Button href={personalInfo.resumeUrl} download="AjayCV" size="lg">
-                <FaDownload /> Download CV
-              </Button>
+              <div className={styles.ctaRow}>
+                <Button href={personalInfo.resumeUrl} download="AjayCV.pdf" size="lg" className={styles.downloadButton}>
+                  <FaDownload /> Download CV
+                </Button>
+              </div>
             </div>
           </ScrollReveal>
         </div>
