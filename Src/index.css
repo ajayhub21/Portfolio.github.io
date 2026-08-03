@@ -1,8 +1,5 @@
 /* Minimal root styles - main design system is in styles/global.css */
-
-html {
-  scroll-behavior: smooth;
-}
+/* Note: scroll-behavior: smooth is handled in styles/global.css with scroll-padding-top */
 
 #root {
   min-height: 100vh;

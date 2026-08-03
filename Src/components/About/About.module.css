@@ -154,8 +154,8 @@
 }
 
 .downloadButton {
-  width: 180px;
-  max-width: 100%;
+  min-width: 180px;
+  width: auto;
 }
 
 @media (max-width: 968px) {

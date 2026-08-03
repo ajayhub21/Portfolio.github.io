@@ -17,16 +17,21 @@ export const personalInfo = {
   profileImage: import.meta.env.BASE_URL + 'images/ajay2.png',
   aboutImage: import.meta.env.BASE_URL + 'images/ajay.png',
   resumeUrl: import.meta.env.BASE_URL + 'assets/AjayCV.pdf',
-
-  // Bio text from the original site
+  // Bio text
   heroBio:
-    'Frontend Developer with 3+ years of experience building scalable and responsive web applications.',
+    'Frontend Developer with 4+ years of experience building scalable enterprise web applications using React.js, TypeScript, and modern frontend technologies.',
+
   aboutBio:
-    'Frontend Developer with 3+ years of experience building scalable and responsive web applications using React.js, JavaScript (ES6+), HTML5, and CSS3. Experienced in developing Single Page Applications (SPA), integrating RESTful APIs, and implementing real-time features using SignalR and Azure Web PubSub. Proficient in unit testing with Jest and React Testing Library.',
+    "I'm a Frontend Developer with 4+ years of experience delivering enterprise-grade web applications at Tata Consultancy Services. My expertise includes React.js, TypeScript, Redux Toolkit, RTK Query, and modern frontend architecture. I have hands-on experience building reusable component libraries, dynamic form builders, real-time applications with SignalR and Azure Web PubSub, REST API integration, performance optimization, Micro Frontend Architecture, and end-to-end testing with Playwright and React Testing Library. I enjoy developing clean, maintainable, and high-performance user interfaces that solve real business problems.",
+
   aboutHighlights: [
-    '3+ years experience',
-    'Strong in React ecosystem',
-    'Real-time app expertise'
+    '4+ Years Experience',
+    'Enterprise React Development',
+    'TypeScript & Redux Toolkit',
+    'Micro Frontend Architecture',
+    'Real-time Applications',
+    'Performance Optimization',
+    'Playwright Testing'
   ],
   shortTermGoal: 'Want a platform where I can grow my career.',
   longTermGoal: 'To be well settled with my family and enjoy life with them.',

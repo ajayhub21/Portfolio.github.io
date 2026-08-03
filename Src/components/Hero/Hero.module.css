@@ -240,12 +240,14 @@
    MAGNETIC BUTTON WRAP
    =================== */
 .magneticWrap {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .ctaButton {
-  width: 180px;
-  max-width: 100%;
+  min-width: 180px;
+  width: auto;
 }
 
 /* ===================
@@ -380,6 +382,7 @@
 
 .cta {
   display: flex;
+  align-items: center;
   gap: var(--space-4);
   flex-wrap: wrap;
 }

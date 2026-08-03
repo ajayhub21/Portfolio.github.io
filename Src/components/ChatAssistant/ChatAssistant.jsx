@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { useMutation } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
+import DOMPurify from 'dompurify'
 import { FaCommentDots, FaTimes, FaExpand, FaCompress, FaPaperPlane, FaTrash } from 'react-icons/fa'
 import { toggleChat, setExpanded, addMessage, clearChat } from '../../redux/slices/chatSlice'
 import { getChatResponse } from '../../services/chatService'
@@ -12,6 +13,7 @@ const ChatAssistant = () => {
   const dispatch = useDispatch()
   const { isOpen, isExpanded, messages } = useSelector((state) => state.chat)
   const [input, setInput] = useState('')
+  const [quickActionIndex, setQuickActionIndex] = useState(0)
   const messagesEndRef = useRef(null)
   const inputRef = useRef(null)
 
@@ -54,7 +56,10 @@ const ChatAssistant = () => {
 
   const handleQuickAction = (message) => {
     sendMessage(message)
+    setQuickActionIndex((prev) => (prev + 3 >= quickActions.length ? 0 : prev + 3))
   }
+
+  const visibleActions = quickActions.slice(quickActionIndex, quickActionIndex + 3)
 
   const formatTime = (timestamp) => {
     return new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -146,7 +151,9 @@ const ChatAssistant = () => {
                   )}
                   <div className={styles.msgContent}>
                     <div className={styles.bubble} dangerouslySetInnerHTML={{
-                      __html: msg.text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br/>')
+                      __html: DOMPurify.sanitize(
+                        msg.text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br/>')
+                      )
                     }} />
                     <span className={styles.timestamp}>{formatTime(msg.timestamp)}</span>
                   </div>
@@ -172,16 +179,22 @@ const ChatAssistant = () => {
 
             {/* Quick Actions */}
             <div className={styles.quickActions} aria-label="Suggested questions">
-              {quickActions.map((action) => (
-                <button
-                  key={action.label}
-                  className={styles.quickBtn}
-                  onClick={() => handleQuickAction(action.message)}
-                  disabled={responseMutation.isPending}
-                >
-                  {action.label}
-                </button>
-              ))}
+              <AnimatePresence mode="popLayout">
+                {visibleActions.map((action) => (
+                  <motion.button
+                    key={action.label}
+                    className={styles.quickBtn}
+                    onClick={() => handleQuickAction(action.message)}
+                    disabled={responseMutation.isPending}
+                    initial={{ opacity: 0, scale: 0.9, y: 10 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.9, y: -10 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    {action.label}
+                  </motion.button>
+                ))}
+              </AnimatePresence>
             </div>
 
             {/* Input */}

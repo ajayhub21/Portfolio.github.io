@@ -1,0 +1,24 @@
+.meshContainer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0; /* Base layer */
+  overflow: hidden;
+  opacity: 0.8; /* Subtle blend with background */
+  pointer-events: none; /* Let clicks pass through */
+}
+
+/* Add a mask to make it fade out at the bottom */
+.meshContainer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 70%,
+    var(--bg-primary) 100%
+  );
+  pointer-events: none;
+}

@@ -1,29 +1,36 @@
-import { useState, useCallback, useRef } from 'react'
+import { useCallback, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { FaExternalLinkAlt, FaGithub } from 'react-icons/fa'
 import styles from './Projects.module.css'
 
 const ProjectCard = ({ project, index }) => {
   const cardRef = useRef(null)
-  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 })
-  const [spotlight, setSpotlight] = useState({ x: 50, y: 50 })
 
   const handleMouseMove = useCallback((e) => {
-    if (!cardRef.current) return
-    const rect = cardRef.current.getBoundingClientRect()
+    const card = cardRef.current
+    if (!card) return
+    const rect = card.getBoundingClientRect()
     const x = e.clientX - rect.left
     const y = e.clientY - rect.top
-    const centerX = rect.width / 2
-    const centerY = rect.height / 2
-    const rotateX = ((y - centerY) / centerY) * -6
-    const rotateY = ((x - centerX) / centerX) * 6
-    setTilt({ rotateX, rotateY })
-    setSpotlight({ x: (x / rect.width) * 100, y: (y / rect.height) * 100 })
+    const cx = rect.width / 2
+    const cy = rect.height / 2
+    const rotateX = ((y - cy) / cy) * -7
+    const rotateY = ((x - cx) / cx) * 7
+    const mouseX = (x / rect.width) * 100
+    const mouseY = (y / rect.height) * 100
+    card.style.setProperty('--rotateX', `${rotateX}deg`)
+    card.style.setProperty('--rotateY', `${rotateY}deg`)
+    card.style.setProperty('--mouseX', `${mouseX}%`)
+    card.style.setProperty('--mouseY', `${mouseY}%`)
   }, [])
 
   const handleMouseLeave = useCallback(() => {
-    setTilt({ rotateX: 0, rotateY: 0 })
-    setSpotlight({ x: 50, y: 50 })
+    const card = cardRef.current
+    if (!card) return
+    card.style.setProperty('--rotateX', '0deg')
+    card.style.setProperty('--rotateY', '0deg')
+    card.style.setProperty('--mouseX', '50%')
+    card.style.setProperty('--mouseY', '50%')
   }, [])
 
   return (
@@ -36,25 +43,32 @@ const ProjectCard = ({ project, index }) => {
       transition={{ duration: 0.5, delay: index * 0.1 }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      style={{
-        transform: `perspective(1000px) rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
-      }}
     >
-      {/* Mouse-follow spotlight */}
-      <div
-        className={styles.spotlight}
-        style={{
-          background: `radial-gradient(circle at ${spotlight.x}% ${spotlight.y}%, rgba(13, 148, 136, 0.08) 0%, transparent 60%)`,
-        }}
-      />
+      {/* CSS-driven cursor spotlight */}
+      <div className={styles.spotlight} />
+
       <div className={styles.cardContent}>
         <h3 className={styles.cardTitle}>{project.title}</h3>
         <p className={styles.cardDesc}>{project.description}</p>
         <div className={styles.cardTags}>
-          {project.tags.map((tag) => (
+          {project.tags?.map((tag) => (
             <span key={tag} className={styles.tag}>{tag}</span>
           ))}
         </div>
+        {(project.github || project.live) && (
+          <div className={styles.cardActions}>
+            {project.github && (
+              <a href={project.github} target="_blank" rel="noreferrer" className={styles.actionLink}>
+                <FaGithub /> Code
+              </a>
+            )}
+            {project.live && (
+              <a href={project.live} target="_blank" rel="noreferrer" className={styles.actionLink}>
+                <FaExternalLinkAlt /> Live
+              </a>
+            )}
+          </div>
+        )}
       </div>
     </motion.div>
   )

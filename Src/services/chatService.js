@@ -14,7 +14,7 @@ export const getChatResponse = async (userMessage) => {
 
   // Search through all response categories for keyword matches
   for (const [, data] of Object.entries(chatResponses)) {
-    if (data.keywords && data.keywords.some((keyword) => message.includes(keyword))) {
+    if (data.keywords && data.keywords.some((keyword) => new RegExp(`\\b${keyword}\\b`, 'i').test(message))) {
       return data.response
     }
   }

@@ -1,10 +1,11 @@
-import { useMemo, useRef, useState, useCallback } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { useMemo, useRef, useState, useCallback, useEffect } from 'react'
+import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion'
 import { useSelector } from 'react-redux'
 import { FaArrowDown } from 'react-icons/fa'
 import { personalInfo } from '../../data/personalInfo'
 import { useScrollTo } from '../../hooks/useScrollTo'
 import Button from '../ui/Button'
+import HeroMesh from './HeroMesh'
 import styles from './Hero.module.css'
 
 /* ── Stars: minimal, sparse, premium ── */
@@ -15,16 +16,6 @@ const STARS = Array.from({ length: 25 }, (_, i) => ({
   size: Math.random() * 1.8 + 0.8,
   delay: Math.random() * 6,
   duration: Math.random() * 4 + 3,
-}))
-
-/* ── Floating particles ── */
-const PARTICLES = Array.from({ length: 12 }, (_, i) => ({
-  id: i,
-  x: Math.random() * 100,
-  y: Math.random() * 100,
-  size: Math.random() * 4 + 2,
-  duration: Math.random() * 8 + 10,
-  delay: Math.random() * 5,
 }))
 
 /* ── Staggered letter animation variants ── */
@@ -100,11 +91,53 @@ const Hero = () => {
     return { prefix, letters: name.split('') }
   }, [])
 
+  /* ── 3D Parallax Mouse Tracking ── */
+  const mouseX = useMotionValue(0)
+  const mouseY = useMotionValue(0)
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth <= 768)
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
+
+  const handleHeroMouseMove = useCallback((e) => {
+    if (isMobile) return
+    const x = (e.clientX / window.innerWidth - 0.5) * 2
+    const y = (e.clientY / window.innerHeight - 0.5) * 2
+    mouseX.set(x)
+    mouseY.set(y)
+  }, [mouseX, mouseY, isMobile])
+
+  const handleHeroMouseLeave = useCallback(() => {
+    if (isMobile) return
+    mouseX.set(0)
+    mouseY.set(0)
+  }, [mouseX, mouseY, isMobile])
+
+  const smoothX = useSpring(mouseX, { stiffness: 50, damping: 20 })
+  const smoothY = useSpring(mouseY, { stiffness: 50, damping: 20 })
+
+  const rotateX = useTransform(smoothY, [-1, 1], [8, -8])
+  const rotateY = useTransform(smoothX, [-1, 1], [-8, 8])
+  const translateX = useTransform(smoothX, [-1, 1], [-15, 15])
+  const translateY = useTransform(smoothY, [-1, 1], [-15, 15])
+
   return (
-    <section className={styles.hero} id="home">
+    <section 
+      className={styles.hero} 
+      id="home" 
+      onMouseMove={handleHeroMouseMove} 
+      onMouseLeave={handleHeroMouseLeave}
+    >
       {/* ===== SKY BACKGROUND ===== */}
       <div className={styles.scene}>
         <div className={`${styles.sky} ${isDark ? styles.skyDark : styles.skyLight}`} />
+        
+        {/* OGL WebGL Mesh Layer */}
+        <HeroMesh />
 
         {/* Sunlight ambient glow (light mode only) */}
         <div className={`${styles.sunlightGlow} ${!isDark ? styles.sunlightGlowVisible : ''}`} />
@@ -138,24 +171,6 @@ const Hero = () => {
                 height: `${s.size}px`,
                 animationDelay: `${s.delay}s`,
                 animationDuration: `${s.duration}s`,
-              }}
-            />
-          ))}
-        </div>
-
-        {/* FLOATING PARTICLES */}
-        <div className={styles.particlesContainer}>
-          {PARTICLES.map((p) => (
-            <div
-              key={p.id}
-              className={`${styles.particle} ${isDark ? styles.particleDark : styles.particleLight}`}
-              style={{
-                left: `${p.x}%`,
-                top: `${p.y}%`,
-                width: `${p.size}px`,
-                height: `${p.size}px`,
-                animationDuration: `${p.duration}s`,
-                animationDelay: `${p.delay}s`,
               }}
             />
           ))}
@@ -237,6 +252,13 @@ const Hero = () => {
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1, delay: 1.2, ease: 'easeOut' }}
+          style={{
+            rotateX: isMobile ? 0 : rotateX,
+            rotateY: isMobile ? 0 : rotateY,
+            x: isMobile ? 0 : translateX,
+            y: isMobile ? 0 : translateY,
+            perspective: 1000
+          }}
         >
           <div className={`${styles.imageGlow} ${isDark ? styles.imageGlowDark : styles.imageGlowLight}`} />
           <div className={`${styles.imageContainer} ${isDark ? styles.imageContainerDark : styles.imageContainerLight}`}>

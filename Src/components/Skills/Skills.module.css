@@ -1,4 +1,22 @@
-.skills { padding: var(--space-12) 0; }
+/* =============================================
+   SKILLS — Glassmorphism Edition 2026
+   ============================================= */
+
+.skills {
+  padding: var(--space-12) 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Mesh gradient background for the section */
+.skills::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--gradient-mesh);
+  pointer-events: none;
+  z-index: 0;
+}
 
 /* Infinite Scrolling Marquee */
 .marqueeWrapper {
@@ -6,7 +24,148 @@
   margin-bottom: var(--space-10);
   mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
   -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  position: relative;
+  z-index: 1;
 }
+
+.marqueeTrack {
+  display: flex;
+  gap: var(--space-6);
+  width: max-content;
+  animation: marqueeScroll 30s linear infinite;
+}
+
+.marqueeItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  opacity: 0.55;
+  transition: opacity 0.3s ease, color 0.3s ease;
+  padding: 0.4rem 1rem;
+  border-radius: var(--radius-full);
+}
+
+.marqueeItem:hover {
+  opacity: 1;
+  color: var(--color-accent-light);
+}
+
+@keyframes marqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ── Categories Grid ── */
+.categoriesGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-6);
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Glassmorphism Category Card ── */
+.categoryCard {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-2xl);
+  padding: var(--space-6);
+  box-shadow: var(--glass-shadow);
+  transition: all var(--transition-3d);
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Inner shimmer highlight */
+.categoryCard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+  pointer-events: none;
+}
+
+.categoryCard:hover {
+  background: var(--glass-bg-hover);
+  border-color: var(--glass-border-hover);
+  box-shadow: var(--glass-shadow-hover), var(--shadow-glow);
+  transform: translateY(-6px) scale(1.01);
+}
+
+.categoryTitle {
+  font-size: var(--font-lg);
+  font-weight: 800;
+  color: var(--color-accent-light);
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--glass-border);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+[data-theme="light"] .categoryTitle {
+  color: var(--color-primary-dark);
+}
+
+.skillsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* ── 3D Hover Skill Pills ── */
+.skillItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.45rem 0.9rem;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
+  transition: all var(--transition-3d);
+  cursor: default;
+}
+
+.skillItem:hover {
+  background: rgba(103, 232, 249, 0.08);
+  border-color: rgba(103, 232, 249, 0.3);
+  transform: translateY(-4px) scale(1.06);
+  box-shadow:
+    0 8px 20px rgba(103, 232, 249, 0.15),
+    0 0 0 1px rgba(103, 232, 249, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] .skillItem:hover {
+  background: rgba(13, 148, 136, 0.08);
+  border-color: rgba(13, 148, 136, 0.35);
+  box-shadow: 0 8px 20px rgba(13, 148, 136, 0.12);
+}
+
+.skillIcon {
+  font-size: var(--font-base);
+  flex-shrink: 0;
+}
+
+.skillName {
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+
 
 .marqueeTrack {
   display: flex;

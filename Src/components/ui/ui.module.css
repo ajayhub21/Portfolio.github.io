@@ -26,6 +26,10 @@
   transition: opacity var(--transition-fast);
 }
 
+.btn svg {
+  flex-shrink: 0;
+}
+
 .btn:hover::before { opacity: 1; }
 
 /* Button sizes */

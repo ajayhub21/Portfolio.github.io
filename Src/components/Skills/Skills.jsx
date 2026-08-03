@@ -1,9 +1,11 @@
-import { useRef, useEffect, useState } from 'react'
 import { 
   FaHtml5, FaJs, FaReact, FaDatabase, FaNodeJs, 
   FaServer, FaCloud, FaVial, FaGitAlt, FaCodeBranch, 
-  FaUsers, FaLightbulb, FaHandshake 
+  FaUsers, FaLightbulb, FaHandshake, FaBootstrap, 
+  FaGithub, FaBroadcastTower, FaWifi, FaShieldAlt, 
+  FaExchangeAlt, FaRoute, FaFlask, FaCode, FaBug, FaClock 
 } from 'react-icons/fa'
+import { SiTypescript, SiTailwindcss, SiVite } from 'react-icons/si'
 import { groupedSkills } from '../../data/skills'
 import SectionHeading from '../ui/SectionHeading'
 import ScrollReveal from '../ui/ScrollReveal'
@@ -12,27 +14,18 @@ import styles from './Skills.module.css'
 const iconMap = { 
   FaHtml5, FaJs, FaReact, FaDatabase, FaNodeJs, 
   FaServer, FaCloud, FaVial, FaGitAlt, FaCodeBranch, 
-  FaUsers, FaLightbulb, FaHandshake 
+  FaUsers, FaLightbulb, FaHandshake, FaBootstrap, 
+  FaGithub, FaBroadcastTower, FaWifi, FaShieldAlt, 
+  FaExchangeAlt, FaRoute, FaFlask, FaCode, FaBug, FaClock,
+  SiTypescript, SiTailwindcss, SiVite
 }
 
 /* Build a flat list of all skills for the marquee */
 const allSkills = groupedSkills.flatMap((g) => g.skills)
 
 const Skills = () => {
-  const [isVisible, setIsVisible] = useState(false)
-  const sectionRef = useRef(null)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setIsVisible(true) },
-      { threshold: 0.1 }
-    )
-    if (sectionRef.current) observer.observe(sectionRef.current)
-    return () => observer.disconnect()
-  }, [])
-
   return (
-    <section className={styles.skills} id="skills" ref={sectionRef}>
+    <section className={styles.skills} id="skills">
       <div className="container">
         <SectionHeading title="My" highlight="Skills" subtitle="Technologies and tools I work with" />
 
