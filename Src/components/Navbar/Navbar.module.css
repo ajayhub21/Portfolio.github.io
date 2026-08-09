@@ -10,7 +10,7 @@
   z-index: var(--z-navbar);
   padding: 1rem 0;
   /* Always-on glass base */
-  background: rgba(12, 18, 34, 0.4);
+  background: rgba(10, 15, 28, 0.4);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid transparent;
@@ -18,7 +18,7 @@
 }
 
 .navbar.scrolled {
-  background: rgba(12, 18, 34, 0.75);
+  background: rgba(10, 15, 28, 0.75);
   backdrop-filter: blur(30px);
   -webkit-backdrop-filter: blur(30px);
   border-bottom: 1px solid rgba(103, 232, 249, 0.12);
@@ -226,7 +226,7 @@
     width: min(300px, 85vw);
     height: 100vh;
     /* Glassmorphism mobile drawer */
-    background: rgba(12, 18, 34, 0.88);
+    background: rgba(10, 15, 28, 0.88);
     backdrop-filter: blur(40px);
     -webkit-backdrop-filter: blur(40px);
     border-left: 1px solid var(--glass-border);

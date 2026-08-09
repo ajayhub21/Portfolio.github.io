@@ -278,13 +278,13 @@
 
 /* Light mode text */
 .greetingLight {
-  color: #0D9488;
+  color: var(--color-primary);
   text-shadow: none;
 }
 
 /* Dark mode text */
 .greetingDark {
-  color: #67E8F9;
+  color: var(--color-accent-light);
   text-shadow: 0 0 20px rgba(103, 232, 249, 0.3);
 }
 
@@ -298,7 +298,7 @@
 }
 
 .nameLight {
-  color: #1E293B;
+  color: var(--text-primary);
   text-shadow: none;
 }
 
@@ -312,12 +312,12 @@
 }
 
 .nameHighlightLight {
-  color: #0891B2;
+  color: var(--color-accent-warm);
 }
 
 .nameHighlightDark {
-  color: #67E8F9;
-  text-shadow: 0 0 15px rgba(103, 232, 249, 0.4);
+  color: var(--color-accent-warm);
+  text-shadow: 0 0 15px rgba(249, 112, 102, 0.4);
 }
 
 .titleWrapper {
@@ -334,7 +334,7 @@
 }
 
 .titleLight {
-  color: #475569;
+  color: var(--text-secondary);
 }
 
 .titleDark {
@@ -351,11 +351,11 @@
 }
 
 .titleCursorLight {
-  color: #0D9488;
+  color: var(--color-primary);
 }
 
 .titleCursorDark {
-  color: #67E8F9;
+  color: var(--color-accent-light);
 }
 
 @keyframes blink {
@@ -372,7 +372,7 @@
 }
 
 .bioLight {
-  color: #64748B;
+  color: var(--text-secondary);
 }
 
 .bioDark {
@@ -470,7 +470,7 @@
 }
 
 .scrollIndicatorLight:hover {
-  color: #0D9488;
+  color: var(--color-primary);
 }
 
 .scrollIndicatorDark {
@@ -478,7 +478,7 @@
 }
 
 .scrollIndicatorDark:hover {
-  color: #67E8F9;
+  color: var(--color-accent-light);
 }
 
 /* ===================

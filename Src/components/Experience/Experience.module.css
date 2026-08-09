@@ -42,7 +42,7 @@
   color: white;
   font-size: var(--font-base);
   z-index: 2;
-  box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 0 20px rgba(13, 148, 136, 0.3);
 }
 
 .timelineCard {
@@ -71,13 +71,13 @@
 }
 
 .eduBadge {
-  background: rgba(59, 130, 246, 0.15);
+  background: rgba(13, 148, 136, 0.15);
   color: var(--color-primary-light);
 }
 
 .workBadge {
-  background: rgba(139, 92, 246, 0.15);
-  color: var(--color-accent-light);
+  background: rgba(249, 112, 102, 0.15);
+  color: var(--color-accent-warm);
 }
 
 .cardTitle {
