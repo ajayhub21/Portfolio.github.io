@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ajayhub21.github.io/Portfolio.github.io/sitemap.xml
