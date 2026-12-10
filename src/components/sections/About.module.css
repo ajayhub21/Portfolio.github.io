@@ -1,0 +1,74 @@
+.layout {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.story {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 36rem;
+  color: var(--text-muted);
+  font-size: var(--text-md);
+}
+
+.lede {
+  font-size: var(--text-xl);
+  line-height: 1.5;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.focus {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-top: 1px solid var(--border);
+}
+
+.focusItem {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  padding: var(--space-5) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.focusIndex {
+  grid-row: span 2;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--accent);
+  padding-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.focusTitle {
+  font-size: var(--text-base);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.focusBody {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+@media (min-width: 640px) {
+  .focus {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-8);
+  }
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: var(--space-16);
+    align-items: start;
+  }
+
+  .story {
+    position: sticky;
+    top: calc(var(--nav-height) + var(--space-8));
+  }
+}

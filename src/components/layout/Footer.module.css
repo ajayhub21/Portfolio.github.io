@@ -1,0 +1,117 @@
+.footer {
+  border-top: 1px solid var(--border);
+  /* Extra bottom space keeps footer links clear of the floating assistant button. */
+  padding: var(--space-12) 0 calc(max(var(--space-8), env(safe-area-inset-bottom)) + 72px);
+  font-size: var(--text-sm);
+}
+
+.inner {
+  display: grid;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 700;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.tagline {
+  color: var(--text-subtle);
+  font-size: var(--text-xs);
+}
+
+.nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--text-muted);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.socials {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.socials a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .nav a:hover,
+  .socials a:hover {
+    color: var(--text);
+  }
+
+  .socials a:hover {
+    background: var(--surface-2);
+  }
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-10);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
+  color: var(--text-subtle);
+  font-size: var(--text-xs);
+}
+
+.top {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  color: var(--text-muted);
+  transition: color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .top:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+}
+
+@media (min-width: 900px) {
+  .inner {
+    grid-template-columns: 1fr auto auto;
+    gap: var(--space-12);
+  }
+}
