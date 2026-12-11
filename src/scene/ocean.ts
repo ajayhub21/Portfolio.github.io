@@ -145,7 +145,10 @@ export async function createOcean(canvas: HTMLCanvasElement, options: OceanOptio
   let elapsed = 0
   let frameAvg = 16
   let lastQualityChange = 0
+  let lastDowngrade = -Infinity
   let dirty = true
+  // Declared before resize() so a resize can redraw at once (see below).
+  let draw: () => void = () => {}
 
   const resize = () => {
     const cssW = canvas.clientWidth || window.innerWidth
@@ -161,12 +164,15 @@ export async function createOcean(canvas: HTMLCanvasElement, options: OceanOptio
       canvas.width = w
       canvas.height = h
       gl.viewport(0, 0, w, h)
+      // Resizing a canvas clears it to black; redraw in the same frame so a cleared
+      // buffer is never shown (this was the black flash while scrolling on iOS).
+      draw()
     }
     docHeight = document.documentElement.scrollHeight
     dirty = true
   }
 
-  const draw = () => {
+  draw = () => {
     if (!program) return
     const vh = window.innerHeight
     const y = window.scrollY
@@ -198,12 +204,14 @@ export async function createOcean(canvas: HTMLCanvasElement, options: OceanOptio
   /** Lower or raise the resolution to hold a smooth frame rate on slower GPUs. */
   const adapt = (now: number, dt: number) => {
     frameAvg += (dt - frameAvg) * 0.05
-    if (now - lastQualityChange < 2000) return
-    if (frameAvg > 24 && quality > 0.34) {
+    if (now - lastQualityChange < 2500) return
+    if (frameAvg > 26 && quality > 0.34) {
       quality = Math.max(0.34, quality * 0.82)
       lastQualityChange = now
+      lastDowngrade = now
       resize()
-    } else if (frameAvg < 13 && quality < 0.75) {
+    } else if (frameAvg < 12 && quality < 0.75 && now - lastDowngrade > 15000) {
+      // Climb back slowly, and not soon after a drop, so quality doesn't bounce.
       quality = Math.min(0.75, quality * 1.08)
       lastQualityChange = now
       resize()
@@ -218,8 +226,8 @@ export async function createOcean(canvas: HTMLCanvasElement, options: OceanOptio
     if (Math.abs(dayTarget - day) < 0.001) day = dayTarget
     pointer.x += (pointer.tx - pointer.x) * (1 - Math.exp(-dt / 400))
     pointer.y += (pointer.ty - pointer.y) * (1 - Math.exp(-dt / 400))
-    draw()
     adapt(now, dt)
+    draw()
     raf = requestAnimationFrame(frame)
   }
 

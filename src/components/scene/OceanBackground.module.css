@@ -1,6 +1,9 @@
 .scene {
   position: fixed;
-  inset: 0;
+  /* Sized to the large viewport so mobile toolbars collapsing/expanding never resize the canvas. */
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
   z-index: -1;
   pointer-events: none;
   --horizon: 65%;

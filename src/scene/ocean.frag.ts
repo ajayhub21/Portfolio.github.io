@@ -27,6 +27,10 @@ uniform float uHorizon;  // resting screen y of the horizon
 uniform float uBodyScale; // sun/moon size (smaller on phones)
 uniform float uBodyAlpha; // sun/moon visibility; fades out as the page scrolls so it never sits behind text
 
+// Each body only shows near the end of a theme switch, so it never crosses the text while moving.
+float sunShow() { return smoothstep(0.65, 1.0, uDay) * uBodyAlpha; }
+float moonShow() { return smoothstep(0.65, 1.0, 1.0 - uDay) * uBodyAlpha; }
+
 #define FOCAL 1.6
 
 float hash12(vec2 p) {
@@ -128,9 +132,9 @@ vec3 skyGradient(vec3 rd, vec3 sunDir, vec3 moonDir) {
   vec3 night = mix(vec3(0.008, 0.024, 0.06), vec3(0.045, 0.11, 0.2), pow(1.0 - y, 3.0));
   float sd = max(dot(rd, sunDir), 0.0);
   float halo = 1.0 / (uBodyScale * uBodyScale);
-  day += vec3(1.0, 0.8, 0.55) * (pow(sd, 8.0 * halo) * 0.1 + pow(sd, 260.0 * halo) * 0.28) * uBodyAlpha;
+  day += vec3(1.0, 0.8, 0.55) * (pow(sd, 8.0 * halo) * 0.1 + pow(sd, 260.0 * halo) * 0.28) * sunShow();
   float md = max(dot(rd, moonDir), 0.0);
-  night += vec3(0.35, 0.5, 0.75) * (pow(md, 10.0 * halo) * 0.12 + pow(md, 120.0 * halo) * 0.3) * uBodyAlpha;
+  night += vec3(0.35, 0.5, 0.75) * (pow(md, 10.0 * halo) * 0.12 + pow(md, 120.0 * halo) * 0.3) * moonShow();
   vec3 col = mix(night, day, uDay);
   // Warm band along the horizon while the sun sets / rises during a theme switch.
   float dusk = 4.0 * uDay * (1.0 - uDay);
@@ -164,12 +168,12 @@ vec3 sky(vec3 rd, vec3 sunDir, vec3 moonDir) {
   // Sun disc
   float sunCos = dot(rd, sunDir);
   float sunR = 0.0436 * uBodyScale;
-  col = mix(col, vec3(1.0, 0.96, 0.82), smoothstep(cos(sunR), cos(sunR * 0.86), sunCos) * step(0.0, rd.y) * uDay * uBodyAlpha);
+  col = mix(col, vec3(1.0, 0.96, 0.82), smoothstep(cos(sunR), cos(sunR * 0.86), sunCos) * step(0.0, rd.y) * sunShow());
 
   // Moon disc with soft crater shading
   float moonCos = dot(rd, moonDir);
   float moonR = 0.05 * uBodyScale;
-  if (moonCos > cos(moonR * 1.2) && night * uBodyAlpha > 0.001) {
+  if (moonCos > cos(moonR * 1.2) && moonShow() > 0.001) {
     vec3 mx = normalize(cross(moonDir, vec3(0.0, 1.0, 0.0)));
     vec3 my = cross(mx, moonDir);
     vec2 m = vec2(dot(rd, mx), dot(rd, my)) / moonR;
@@ -177,7 +181,7 @@ vec3 sky(vec3 rd, vec3 sunDir, vec3 moonDir) {
     float disc = smoothstep(1.0, 0.94, r);
     float craters = noise(m * 2.5 + 4.0) * 0.7 + noise(m * 5.0) * 0.3;
     vec3 moonCol = vec3(0.93, 0.95, 1.0) * (0.72 + 0.28 * craters) * (0.75 + 0.25 * sqrt(max(1.0 - r * r, 0.0)));
-    col = mix(col, moonCol * 1.2, disc * step(0.0, rd.y) * night * uBodyAlpha);
+    col = mix(col, moonCol * 1.2, disc * step(0.0, rd.y) * moonShow());
   }
   return col;
 }
@@ -207,8 +211,8 @@ vec3 aboveWater(vec3 ro, vec3 rd, vec3 sunDir, vec3 moonDir) {
   col = mix(col, mix(vec3(0.32, 0.42, 0.55), vec3(0.97, 0.99, 1.0), uDay), foam * mix(0.35, 0.75, uDay));
 
   // Glitter path under the sun / moon
-  float sunVis = smoothstep(-0.02, 0.06, sunDir.y) * uDay;
-  float moonVis = smoothstep(-0.02, 0.06, moonDir.y) * (1.0 - uDay);
+  float sunVis = smoothstep(0.65, 1.0, uDay);
+  float moonVis = smoothstep(0.65, 1.0, 1.0 - uDay);
   float s1 = max(dot(rr, sunDir), 0.0);
   float s2 = max(dot(rr, moonDir), 0.0);
   col += vec3(1.0, 0.9, 0.7) * (pow(s1, 320.0) * 7.0 + pow(s1, 40.0) * 0.45) * sunVis;
@@ -287,8 +291,8 @@ void main() {
   vec3 f0 = vec3(0.0, sin(restPitch), -cos(restPitch));
   vec3 r0 = vec3(1.0, 0.0, 0.0);
   vec3 u0 = cross(r0, f0);
-  vec2 sunS = uLight - vec2(-0.25, 2.2) * (1.0 - uDay);
-  vec2 moonS = uLight - vec2(0.25, 2.2) * uDay;
+  vec2 sunS = uLight - vec2(0.0, 0.25) * (1.0 - uDay);
+  vec2 moonS = uLight - vec2(0.0, 0.25) * uDay;
   vec3 sunDir = normalize(sunS.x * r0 + sunS.y * u0 + FOCAL * f0);
   vec3 moonDir = normalize(moonS.x * r0 + moonS.y * u0 + FOCAL * f0);
 
