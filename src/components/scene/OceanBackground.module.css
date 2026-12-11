@@ -11,8 +11,8 @@
 @media (max-aspect-ratio: 11/10) {
   .scene {
     --horizon: 75%;
-    --body-x: 75%;
-    --body-y: 20%;
+    --body-x: 78%;
+    --body-y: 14%;
   }
 }
 

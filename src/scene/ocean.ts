@@ -62,7 +62,7 @@ async function buildProgram(gl: WebGLRenderingContext): Promise<WebGLProgram | n
 /** Where the sun/moon and horizon sit on screen, by viewport shape. */
 function framing(aspect: number): { light: [number, number]; horizon: number } {
   if (aspect >= 1.1) return { light: [aspect * 0.5, 0.45], horizon: -0.3 }
-  if (aspect >= 0.7) return { light: [aspect * 0.5, 0.6], horizon: -0.5 }
+  if (aspect >= 0.7) return { light: [aspect * 0.56, 0.72], horizon: -0.5 }
   return { light: [aspect * 0.62, 0.78], horizon: -0.62 }
 }
 
