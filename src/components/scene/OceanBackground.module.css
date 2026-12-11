@@ -19,8 +19,9 @@
 @media (max-aspect-ratio: 7/10) {
   .scene {
     --horizon: 81%;
-    --body-x: 81%;
-    --body-y: 11%;
+    --body-x: 83%;
+    --body-y: 10%;
+    --body-size: 13vh;
   }
 }
 
@@ -43,8 +44,8 @@
   position: absolute;
   left: var(--body-x);
   top: var(--body-y);
-  width: 22vh;
-  height: 22vh;
+  width: var(--body-size, 22vh);
+  height: var(--body-size, 22vh);
   translate: -50% -50%;
   background: var(--celestial);
 }

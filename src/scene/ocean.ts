@@ -12,7 +12,19 @@ export interface OceanHandle {
   destroy(): void
 }
 
-const UNIFORMS = ['uRes', 'uTime', 'uDay', 'uDive', 'uDepth', 'uScroll', 'uPointer', 'uLight', 'uHorizon'] as const
+const UNIFORMS = [
+  'uRes',
+  'uTime',
+  'uDay',
+  'uDive',
+  'uDepth',
+  'uScroll',
+  'uPointer',
+  'uLight',
+  'uHorizon',
+  'uBodyScale',
+  'uBodyAlpha',
+] as const
 type UniformName = (typeof UNIFORMS)[number]
 
 /** Most pixels we will shade per frame; the ocean is soft, so upscaling hides well. */
@@ -59,11 +71,21 @@ async function buildProgram(gl: WebGLRenderingContext): Promise<WebGLProgram | n
   return ok ? program : null
 }
 
+interface Framing {
+  /** Resting screen position of the sun/moon (y in -1..1, x scaled by aspect). */
+  light: [number, number]
+  horizon: number
+  /** Sun/moon size relative to desktop. */
+  bodyScale: number
+  /** Scroll range, in viewport heights, over which the sun/moon fades out before text reaches it. */
+  fade: [number, number]
+}
+
 /** Where the sun/moon and horizon sit on screen, by viewport shape. */
-function framing(aspect: number): { light: [number, number]; horizon: number } {
-  if (aspect >= 1.1) return { light: [aspect * 0.5, 0.45], horizon: -0.3 }
-  if (aspect >= 0.7) return { light: [aspect * 0.56, 0.72], horizon: -0.5 }
-  return { light: [aspect * 0.62, 0.78], horizon: -0.62 }
+function framing(aspect: number): Framing {
+  if (aspect >= 1.1) return { light: [aspect * 0.5, 0.45], horizon: -0.3, bodyScale: 1, fade: [0.15, 0.6] }
+  if (aspect >= 0.7) return { light: [aspect * 0.56, 0.72], horizon: -0.5, bodyScale: 0.8, fade: [0.04, 0.28] }
+  return { light: [aspect * 0.66, 0.8], horizon: -0.62, bodyScale: 0.58, fade: [0.02, 0.18] }
 }
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
@@ -151,7 +173,8 @@ export async function createOcean(canvas: HTMLCanvasElement, options: OceanOptio
     const firstFold = vh * 1.05
     const dive = reduced ? (y > vh * 0.6 ? 1 : 0) : clamp01((y - vh * 0.3) / (vh * 0.75))
     const depth = clamp01((y - firstFold) / Math.max(docHeight - vh - firstFold, 1))
-    const { light, horizon } = framing(width / height)
+    const { light, horizon, bodyScale, fade } = framing(width / height)
+    const bodyAlpha = 1 - clamp01((y / vh - fade[0]) / (fade[1] - fade[0]))
 
     gl.uniform2f(loc.uRes, width, height)
     gl.uniform1f(loc.uTime, reduced ? FROZEN_TIME : elapsed)
@@ -162,6 +185,8 @@ export async function createOcean(canvas: HTMLCanvasElement, options: OceanOptio
     gl.uniform2f(loc.uPointer, pointer.x, pointer.y)
     gl.uniform2f(loc.uLight, light[0], light[1])
     gl.uniform1f(loc.uHorizon, horizon)
+    gl.uniform1f(loc.uBodyScale, bodyScale)
+    gl.uniform1f(loc.uBodyAlpha, bodyAlpha * bodyAlpha * (3 - 2 * bodyAlpha))
     gl.drawArrays(gl.TRIANGLES, 0, 3)
 
     if (!readyFired) {
