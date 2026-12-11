@@ -25,3 +25,5 @@ npm-debug.log*
 
 # Local Claude Code preview config
 .claude/launch.json
+
+__pycache__/
