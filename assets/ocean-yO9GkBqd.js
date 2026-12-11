@@ -1,4 +1,4 @@
-var e=[`uRes`,`uTime`,`uDay`,`uDive`,`uDepth`,`uScroll`,`uPointer`,`uLight`,`uHorizon`],t=1e6,n=14,r=37297;function i(e,t,n){let r=e.createShader(t);return r?(e.shaderSource(r,n),e.compileShader(r),r):null}async function a(e){let t=e.getExtension(`KHR_parallel_shader_compile`),n=i(e,e.VERTEX_SHADER,`
+var e=[`uRes`,`uTime`,`uDay`,`uDive`,`uDepth`,`uScroll`,`uPointer`,`uLight`,`uHorizon`,`uBodyScale`,`uBodyAlpha`],t=1e6,n=14,r=37297;function i(e,t,n){let r=e.createShader(t);return r?(e.shaderSource(r,n),e.compileShader(r),r):null}async function a(e){let t=e.getExtension(`KHR_parallel_shader_compile`),n=i(e,e.VERTEX_SHADER,`
 attribute vec2 aPos;
 void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
 `),a=i(e,e.FRAGMENT_SHADER,`
@@ -17,6 +17,8 @@ uniform float uScroll;   // scroll offset in viewport heights (for particle para
 uniform vec2 uPointer;   // -1..1, smoothed
 uniform vec2 uLight;     // resting screen position of the sun/moon (y in -1..1, x scaled by aspect)
 uniform float uHorizon;  // resting screen y of the horizon
+uniform float uBodyScale; // sun/moon size (smaller on phones)
+uniform float uBodyAlpha; // sun/moon visibility; fades out as the page scrolls so it never sits behind text
 
 #define FOCAL 1.6
 
@@ -118,9 +120,10 @@ vec3 skyGradient(vec3 rd, vec3 sunDir, vec3 moonDir) {
   vec3 day = mix(vec3(0.50, 0.76, 0.92), vec3(0.91, 0.96, 0.98), pow(1.0 - y, 4.0));
   vec3 night = mix(vec3(0.008, 0.024, 0.06), vec3(0.045, 0.11, 0.2), pow(1.0 - y, 3.0));
   float sd = max(dot(rd, sunDir), 0.0);
-  day += vec3(1.0, 0.8, 0.55) * (pow(sd, 8.0) * 0.1 + pow(sd, 260.0) * 0.28);
+  float halo = 1.0 / (uBodyScale * uBodyScale);
+  day += vec3(1.0, 0.8, 0.55) * (pow(sd, 8.0 * halo) * 0.1 + pow(sd, 260.0 * halo) * 0.28) * uBodyAlpha;
   float md = max(dot(rd, moonDir), 0.0);
-  night += vec3(0.35, 0.5, 0.75) * (pow(md, 10.0) * 0.12 + pow(md, 120.0) * 0.3);
+  night += vec3(0.35, 0.5, 0.75) * (pow(md, 10.0 * halo) * 0.12 + pow(md, 120.0 * halo) * 0.3) * uBodyAlpha;
   vec3 col = mix(night, day, uDay);
   // Warm band along the horizon while the sun sets / rises during a theme switch.
   float dusk = 4.0 * uDay * (1.0 - uDay);
@@ -153,19 +156,21 @@ vec3 sky(vec3 rd, vec3 sunDir, vec3 moonDir) {
 
   // Sun disc
   float sunCos = dot(rd, sunDir);
-  col = mix(col, vec3(1.0, 0.96, 0.82), smoothstep(0.99905, 0.99935, sunCos) * step(0.0, rd.y) * uDay);
+  float sunR = 0.0436 * uBodyScale;
+  col = mix(col, vec3(1.0, 0.96, 0.82), smoothstep(cos(sunR), cos(sunR * 0.86), sunCos) * step(0.0, rd.y) * uDay * uBodyAlpha);
 
   // Moon disc with soft crater shading
   float moonCos = dot(rd, moonDir);
-  if (moonCos > 0.997) {
+  float moonR = 0.05 * uBodyScale;
+  if (moonCos > cos(moonR * 1.2) && night * uBodyAlpha > 0.001) {
     vec3 mx = normalize(cross(moonDir, vec3(0.0, 1.0, 0.0)));
     vec3 my = cross(mx, moonDir);
-    vec2 m = vec2(dot(rd, mx), dot(rd, my)) / 0.05;
+    vec2 m = vec2(dot(rd, mx), dot(rd, my)) / moonR;
     float r = length(m);
     float disc = smoothstep(1.0, 0.94, r);
     float craters = noise(m * 2.5 + 4.0) * 0.7 + noise(m * 5.0) * 0.3;
     vec3 moonCol = vec3(0.93, 0.95, 1.0) * (0.72 + 0.28 * craters) * (0.75 + 0.25 * sqrt(max(1.0 - r * r, 0.0)));
-    col = mix(col, moonCol * 1.2, disc * step(0.0, rd.y));
+    col = mix(col, moonCol * 1.2, disc * step(0.0, rd.y) * night * uBodyAlpha);
   }
   return col;
 }
@@ -275,8 +280,8 @@ void main() {
   vec3 f0 = vec3(0.0, sin(restPitch), -cos(restPitch));
   vec3 r0 = vec3(1.0, 0.0, 0.0);
   vec3 u0 = cross(r0, f0);
-  vec2 sunS = uLight - vec2(-0.25, 1.3) * (1.0 - uDay);
-  vec2 moonS = uLight - vec2(0.25, 1.3) * uDay;
+  vec2 sunS = uLight - vec2(-0.25, 2.2) * (1.0 - uDay);
+  vec2 moonS = uLight - vec2(0.25, 2.2) * uDay;
   vec3 sunDir = normalize(sunS.x * r0 + sunS.y * u0 + FOCAL * f0);
   vec3 moonDir = normalize(moonS.x * r0 + moonS.y * u0 + FOCAL * f0);
 
@@ -302,4 +307,4 @@ void main() {
   col += (hash12(gl_FragCoord.xy + fract(uTime)) - 0.5) / 255.0;
   gl_FragColor = vec4(col, 1.0);
 }
-`),o=e.createProgram();if(!n||!a||!o)return null;if(e.attachShader(o,n),e.attachShader(o,a),e.linkProgram(o),t){for(;!e.getProgramParameter(o,r);)if(await new Promise(e=>setTimeout(e,40)),e.isContextLost())return null}let s=e.getProgramParameter(o,e.LINK_STATUS);return s||console.warn(`Ocean shader failed to build:`,e.getShaderInfoLog(a)||e.getProgramInfoLog(o)),e.deleteShader(n),e.deleteShader(a),s?o:null}function o(e){return e>=1.1?{light:[e*.5,.45],horizon:-.3}:e>=.7?{light:[e*.56,.72],horizon:-.5}:{light:[e*.62,.78],horizon:-.62}}var s=e=>Math.min(1,Math.max(0,e));async function c(r,i){let c=r.getContext(`webgl`,{alpha:!1,antialias:!1,depth:!1,stencil:!1,preserveDrawingBuffer:!1,powerPreference:`default`,failIfMajorPerformanceCaveat:!0});if(!c)return null;let l=null,u={},d=async()=>{let t=await a(c);if(!t)return!1;l=t,c.useProgram(t);let n=c.createBuffer();c.bindBuffer(c.ARRAY_BUFFER,n),c.bufferData(c.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),c.STATIC_DRAW);let r=c.getAttribLocation(t,`aPos`);c.enableVertexAttribArray(r),c.vertexAttribPointer(r,2,c.FLOAT,!1,0,0);for(let n of e)u[n]=c.getUniformLocation(t,n);return!0};if(!await d())return null;let f=i.reducedMotion,p=.6,m=0,h=0,g=document.documentElement.scrollHeight,_=+!!i.day,v=_,y={x:0,y:0,tx:0,ty:0},b=0,x=!1,S=!1,C=performance.now(),w=0,T=16,E=0,D=!0,O=()=>{let e=r.clientWidth||window.innerWidth,n=r.clientHeight||window.innerHeight,i=p*Math.min(window.devicePixelRatio||1,2),a=e*n*i*i;a>t&&(i*=Math.sqrt(t/a));let o=Math.max(1,Math.round(e*i)),s=Math.max(1,Math.round(n*i));(o!==m||s!==h)&&(m=o,h=s,r.width=o,r.height=s,c.viewport(0,0,o,s)),g=document.documentElement.scrollHeight,D=!0},k=()=>{if(!l)return;let e=window.innerHeight,t=window.scrollY,r=e*1.05,a=f?+(t>e*.6):s((t-e*.3)/(e*.75)),d=s((t-r)/Math.max(g-e-r,1)),{light:p,horizon:_}=o(m/h);c.uniform2f(u.uRes,m,h),c.uniform1f(u.uTime,f?n:w),c.uniform1f(u.uDay,v),c.uniform1f(u.uDive,a),c.uniform1f(u.uDepth,d),c.uniform1f(u.uScroll,f?0:t/e),c.uniform2f(u.uPointer,y.x,y.y),c.uniform2f(u.uLight,p[0],p[1]),c.uniform1f(u.uHorizon,_),c.drawArrays(c.TRIANGLES,0,3),S||(S=!0,i.onReady?.())},A=(e,t)=>{T+=(t-T)*.05,e-E<2e3||(T>24&&p>.34?(p=Math.max(.34,p*.82),E=e,O()):T<13&&p<.75&&(p=Math.min(.75,p*1.08),E=e,O()))},j=e=>{let t=Math.min(e-C,100);C=e,w+=t/1e3,v+=(_-v)*(1-Math.exp(-t/450)),Math.abs(_-v)<.001&&(v=_),y.x+=(y.tx-y.x)*(1-Math.exp(-t/400)),y.y+=(y.ty-y.y)*(1-Math.exp(-t/400)),k(),A(e,t),b=requestAnimationFrame(j)},M=()=>{x||f||document.hidden||(x=!0,C=performance.now(),b=requestAnimationFrame(j))},N=()=>{x=!1,cancelAnimationFrame(b)},P=()=>{f&&(D=!0,cancelAnimationFrame(b),b=requestAnimationFrame(()=>{D&&k(),D=!1}))},F=()=>P(),I=()=>document.hidden?N():M(),L=e=>{e.pointerType===`mouse`&&(y.tx=e.clientX/window.innerWidth*2-1,y.ty=-(e.clientY/window.innerHeight*2-1))},R=e=>{e.preventDefault(),N()},z=()=>{d().then(e=>{e&&(O(),f?P():M())})},B=new ResizeObserver(()=>{O(),P()});return B.observe(r),B.observe(document.body),window.addEventListener(`scroll`,F,{passive:!0}),document.addEventListener(`visibilitychange`,I),f||window.addEventListener(`pointermove`,L,{passive:!0}),r.addEventListener(`webglcontextlost`,R),r.addEventListener(`webglcontextrestored`,z),O(),f?P():M(),{setDay(e){_=+!!e,f&&(v=_,P())},destroy(){N(),B.disconnect(),window.removeEventListener(`scroll`,F),document.removeEventListener(`visibilitychange`,I),window.removeEventListener(`pointermove`,L),r.removeEventListener(`webglcontextlost`,R),r.removeEventListener(`webglcontextrestored`,z),l&&c.deleteProgram(l)}}}export{c as createOcean};
+`),o=e.createProgram();if(!n||!a||!o)return null;if(e.attachShader(o,n),e.attachShader(o,a),e.linkProgram(o),t){for(;!e.getProgramParameter(o,r);)if(await new Promise(e=>setTimeout(e,40)),e.isContextLost())return null}let s=e.getProgramParameter(o,e.LINK_STATUS);return s||console.warn(`Ocean shader failed to build:`,e.getShaderInfoLog(a)||e.getProgramInfoLog(o)),e.deleteShader(n),e.deleteShader(a),s?o:null}function o(e){return e>=1.1?{light:[e*.5,.45],horizon:-.3,bodyScale:1,fade:[.15,.6]}:e>=.7?{light:[e*.56,.72],horizon:-.5,bodyScale:.8,fade:[.04,.28]}:{light:[e*.66,.8],horizon:-.62,bodyScale:.58,fade:[.02,.18]}}var s=e=>Math.min(1,Math.max(0,e));async function c(r,i){let c=r.getContext(`webgl`,{alpha:!1,antialias:!1,depth:!1,stencil:!1,preserveDrawingBuffer:!1,powerPreference:`default`,failIfMajorPerformanceCaveat:!0});if(!c)return null;let l=null,u={},d=async()=>{let t=await a(c);if(!t)return!1;l=t,c.useProgram(t);let n=c.createBuffer();c.bindBuffer(c.ARRAY_BUFFER,n),c.bufferData(c.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),c.STATIC_DRAW);let r=c.getAttribLocation(t,`aPos`);c.enableVertexAttribArray(r),c.vertexAttribPointer(r,2,c.FLOAT,!1,0,0);for(let n of e)u[n]=c.getUniformLocation(t,n);return!0};if(!await d())return null;let f=i.reducedMotion,p=.6,m=0,h=0,g=document.documentElement.scrollHeight,_=+!!i.day,v=_,y={x:0,y:0,tx:0,ty:0},b=0,x=!1,S=!1,C=performance.now(),w=0,T=16,E=0,D=!0,O=()=>{let e=r.clientWidth||window.innerWidth,n=r.clientHeight||window.innerHeight,i=p*Math.min(window.devicePixelRatio||1,2),a=e*n*i*i;a>t&&(i*=Math.sqrt(t/a));let o=Math.max(1,Math.round(e*i)),s=Math.max(1,Math.round(n*i));(o!==m||s!==h)&&(m=o,h=s,r.width=o,r.height=s,c.viewport(0,0,o,s)),g=document.documentElement.scrollHeight,D=!0},k=()=>{if(!l)return;let e=window.innerHeight,t=window.scrollY,r=e*1.05,a=f?+(t>e*.6):s((t-e*.3)/(e*.75)),d=s((t-r)/Math.max(g-e-r,1)),{light:p,horizon:_,bodyScale:b,fade:x}=o(m/h),C=1-s((t/e-x[0])/(x[1]-x[0]));c.uniform2f(u.uRes,m,h),c.uniform1f(u.uTime,f?n:w),c.uniform1f(u.uDay,v),c.uniform1f(u.uDive,a),c.uniform1f(u.uDepth,d),c.uniform1f(u.uScroll,f?0:t/e),c.uniform2f(u.uPointer,y.x,y.y),c.uniform2f(u.uLight,p[0],p[1]),c.uniform1f(u.uHorizon,_),c.uniform1f(u.uBodyScale,b),c.uniform1f(u.uBodyAlpha,C*C*(3-2*C)),c.drawArrays(c.TRIANGLES,0,3),S||(S=!0,i.onReady?.())},A=(e,t)=>{T+=(t-T)*.05,e-E<2e3||(T>24&&p>.34?(p=Math.max(.34,p*.82),E=e,O()):T<13&&p<.75&&(p=Math.min(.75,p*1.08),E=e,O()))},j=e=>{let t=Math.min(e-C,100);C=e,w+=t/1e3,v+=(_-v)*(1-Math.exp(-t/450)),Math.abs(_-v)<.001&&(v=_),y.x+=(y.tx-y.x)*(1-Math.exp(-t/400)),y.y+=(y.ty-y.y)*(1-Math.exp(-t/400)),k(),A(e,t),b=requestAnimationFrame(j)},M=()=>{x||f||document.hidden||(x=!0,C=performance.now(),b=requestAnimationFrame(j))},N=()=>{x=!1,cancelAnimationFrame(b)},P=()=>{f&&(D=!0,cancelAnimationFrame(b),b=requestAnimationFrame(()=>{D&&k(),D=!1}))},F=()=>P(),I=()=>document.hidden?N():M(),L=e=>{e.pointerType===`mouse`&&(y.tx=e.clientX/window.innerWidth*2-1,y.ty=-(e.clientY/window.innerHeight*2-1))},R=e=>{e.preventDefault(),N()},z=()=>{d().then(e=>{e&&(O(),f?P():M())})},B=new ResizeObserver(()=>{O(),P()});return B.observe(r),B.observe(document.body),window.addEventListener(`scroll`,F,{passive:!0}),document.addEventListener(`visibilitychange`,I),f||window.addEventListener(`pointermove`,L,{passive:!0}),r.addEventListener(`webglcontextlost`,R),r.addEventListener(`webglcontextrestored`,z),O(),f?P():M(),{setDay(e){_=+!!e,f&&(v=_,P())},destroy(){N(),B.disconnect(),window.removeEventListener(`scroll`,F),document.removeEventListener(`visibilitychange`,I),window.removeEventListener(`pointermove`,L),r.removeEventListener(`webglcontextlost`,R),r.removeEventListener(`webglcontextrestored`,z),l&&c.deleteProgram(l)}}}export{c as createOcean};
