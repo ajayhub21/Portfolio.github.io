@@ -25,7 +25,7 @@ export function OffTheClock() {
         )}
       </div>
 
-      <ul className={styles.strip} aria-label="Personal photos" tabIndex={0}>
+      <ul className={styles.strip} aria-label="Personal photos" tabIndex={0} data-parallax="-0.05">
         {lifePhotos.map((photo) => (
           <li key={photo.src} className={styles.item}>
             <img src={photo.src} alt={photo.alt} width={480} height={600} loading="lazy" decoding="async" />

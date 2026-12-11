@@ -13,7 +13,7 @@
     <link rel="canonical" href="https://ajayhub21.github.io/Portfolio.github.io/" />
     <meta name="robots" content="index, follow" />
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="theme-color" content="#040a14" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="profile" />
@@ -46,16 +46,6 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- The hero portrait is the LCP element; let the browser fetch it before the JS runs. -->
-    <link
-      rel="preload"
-      as="image"
-      type="image/webp"
-      href="/images/portrait-720.webp"
-      imagesrcset="/images/portrait-400.webp 400w, /images/portrait-720.webp 720w"
-      imagesizes="(min-width: 1024px) 440px, (min-width: 640px) 60vw, 88vw"
-      fetchpriority="high"
-    />
 
     <!-- Apply the saved theme before first paint to avoid a flash. -->
     <script>
@@ -66,7 +56,7 @@
           var d = document.documentElement
           d.setAttribute('data-theme', t)
           d.style.colorScheme = t
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'light' ? '#fafaf9' : '#0a0a0b')
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'light' ? '#eef6f9' : '#040a14')
         } catch (e) {}
       })()
     </script>
@@ -83,7 +73,7 @@
         "address": { "@type": "PostalAddress", "addressLocality": "Chennai", "addressCountry": "IN" },
         "alumniOf": { "@type": "CollegeOrUniversity", "name": "Panimalar Institute of Technology" },
         "knowsAbout": ["React.js", "TypeScript", "Micro-frontends", "Redux Toolkit", "SignalR", "Azure Web PubSub", "Playwright"],
-        "sameAs": ["https://www.linkedin.com/in/ajay-aj-474432187/", "https://github.com/ajayhub21"]
+        "sameAs": ["https://www.linkedin.com/in/ajay-r-btech/", "https://github.com/ajayhub21"]
       }
     </script>
   </head>
@@ -93,7 +83,7 @@
       <p style="padding: 2rem; font-family: system-ui, sans-serif">
         This portfolio needs JavaScript. You can reach Ajay R at
         <a href="mailto:rajaybe@gmail.com">rajaybe@gmail.com</a> or on
-        <a href="https://www.linkedin.com/in/ajay-aj-474432187/">LinkedIn</a>.
+        <a href="https://www.linkedin.com/in/ajay-r-btech/">LinkedIn</a>.
       </p>
     </noscript>
     <div id="root"></div>

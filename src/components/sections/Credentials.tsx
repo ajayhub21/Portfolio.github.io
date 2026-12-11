@@ -26,7 +26,14 @@ export function Credentials() {
                       {cert.code}
                     </abbr>
                   </p>
-                  <p className={styles.date}>Issued {cert.issued}</p>
+                  <p className={styles.date}>
+                    Issued {cert.issued}
+                    {cert.credentialId && (
+                      <>
+                        {' · '}Credential ID <span translate="no">{cert.credentialId}</span>
+                      </>
+                    )}
+                  </p>
                   {cert.url && (
                     <a href={cert.url} target="_blank" rel="noopener noreferrer" className={styles.verify}>
                       View credential

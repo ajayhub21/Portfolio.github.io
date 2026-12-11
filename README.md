@@ -8,11 +8,15 @@ Live at **https://ajayhub21.github.io/Portfolio.github.io/**.
 - React 18 + TypeScript, built with Vite
 - CSS Modules on top of a small token-based design system (`src/styles/tokens.css`)
 - Geist and Geist Mono, self-hosted through Fontsource
+- A hand-written WebGL ocean (`src/scene/`): sun by day, moon and stars by night; scrolling dives the camera under the waves
+- Lenis for smooth wheel scrolling, plus a small scroll-linked parallax helper (`src/lib/motion.ts`)
 - Vitest + Testing Library, ESLint (typescript-eslint, react-hooks)
 - Deployed to GitHub Pages by GitHub Actions on every push to `main`
 
-No router, state library or animation library: the page is a single document with
-hash links, local component state and CSS transitions.
+No router or state library: the page is a single document with hash links and local
+component state. The ocean is one full-screen fragment shader (no 3D library), code-split
+and started once the browser is idle. It is skipped on devices without a GPU, and frozen to a
+still frame when the visitor prefers reduced motion; Lenis and parallax are off in that case too.
 
 ## Scripts
 
@@ -34,13 +38,15 @@ src/
   data/                   all content: profile, experience, projects, skills, credentials
   components/
     layout/               Navbar (with mobile sheet), Footer, ThemeToggle
+    scene/                OceanBackground: CSS-painted sea + lazy WebGL canvas
     sections/             Hero, About, Experience, Projects, Skills, Credentials, OffTheClock, Contact
     projects/             ProjectCard and the explanatory project diagrams
     palette/              Command palette (native <dialog>, combobox pattern)
     assistant/            “Tessa” keyword assistant — panel is lazy-loaded on first open
     ui/                   Button, Icon, SectionHeader, TagList
   hooks/                  useActiveSection, useReveal, useCopy
-  lib/                    theme store, assistant matcher, asset paths
+  lib/                    theme store, smooth scroll + parallax, assistant matcher, asset paths
+  scene/                  ocean shader (GLSL) and its renderer
   styles/                 tokens.css (design tokens), base.css (reset, layout, a11y helpers)
 public/                   resume PDF, optimized WebP images, icons, OG image, robots/sitemap
 design/source-images/     original photos (not deployed); input for `npm run images`
@@ -51,7 +57,7 @@ scripts/optimize-images.py
 
 Edit the files in `src/data/` — components read everything from there.
 
-- **Resume:** replace `public/assets/AjayCV.pdf` (keep the file name).
+- **Resume:** replace `public/assets/Ajay-R-Frontend-Developer-Resume.pdf` (keep the file name).
 - **Projects:** `src/data/projects.ts`. Add `links` only when a public URL exists;
   otherwise set `availability` to explain why (e.g. proprietary client work).
 - **Certificates:** add a `url` in `src/data/credentials.ts` to show a “View credential” link.
@@ -62,7 +68,7 @@ Edit the files in `src/data/` — components read everything from there.
 
 | Token group | Values |
 | --- | --- |
-| Color | Near-black `#0a0a0b` / off-white `#ededec`, neutral greys, one accent (ember `#ff7a45` dark, `#c2410c` light) |
+| Color | Sea theme. Dark: night navy `#040a14`, text `#e6eef8`, moonlit aqua accent `#5fe0cf`. Light: sky `#eef6f9`, text `#0a1e30`, sun coral accent `#c2410c`. Panels are translucent glass over the ocean |
 | Type | Geist (UI), Geist Mono (labels, metadata); fluid scale from `--text-xs` to `--text-display` |
 | Spacing | 4px base (`--space-1` … `--space-24`), fluid section padding |
 | Radius | 4 / 6 / 10 / 14 / 20px — deliberately modest |

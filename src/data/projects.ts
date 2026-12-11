@@ -33,7 +33,7 @@ export const projects: Project[] = [
     contribution: [
       'Reverse-engineered business rules from three legacy apps and consolidated them into a single interface.',
       'Built 15+ reusable components consumed across micro-frontend modules.',
-      'Delivered image upload with client-side compression and admin PDF reporting.',
+      'Delivered mobile image upload with client-side compression, admin PDF exports and an ApexCharts task dashboard.',
       'Improved rendering with memoization and lazy-loaded modules; covered flows with Playwright and React Testing Library.',
     ],
     stack: ['React.js', 'TypeScript', 'Redux Toolkit', 'RTK Query', 'Tailwind CSS', 'Vite', 'Playwright'],
@@ -49,7 +49,7 @@ export const projects: Project[] = [
     problem:
       'Every new operational checklist meant hand-building another form, with validation rules scattered across components.',
     solution:
-      'A configurable form engine that renders fields, layouts, mandatory rules and validation from a JSON schema at runtime.',
+      'A form engine, similar to Microsoft Forms, where admins define labels, field types, column widths and mandatory fields for milestone templates that render with runtime validation.',
     contribution: [
       'Designed the schema format and the runtime renderer.',
       'Implemented configurable field types, validations and layout rules.',
@@ -93,11 +93,11 @@ export const projects: Project[] = [
     id: 'portfolio',
     title: 'This Portfolio',
     context: 'Open source',
-    problem: 'My previous portfolio relied on heavy WebGL effects and several state libraries for a single page.',
+    problem: 'My previous portfolio leaned on several animation and state libraries, which made a single page heavy and hard to maintain.',
     solution:
-      'A rebuilt, dependency-light React + TypeScript site with a token-based design system, accessible navigation and a command palette.',
+      'A React + TypeScript site with a hand-written WebGL ocean (sun by day, moon by night), smooth scrolling with parallax, a token-based design system and a command palette.',
     contribution: ['Designed and engineered end to end; deployed with GitHub Actions to GitHub Pages.'],
-    stack: ['React.js', 'TypeScript', 'Vite', 'CSS Modules', 'GitHub Actions'],
+    stack: ['React.js', 'TypeScript', 'WebGL', 'GLSL', 'Vite', 'GitHub Actions'],
     visual: 'portfolio',
     links: [
       { label: 'Live site', href: 'https://ajayhub21.github.io/Portfolio.github.io/', kind: 'live' },
@@ -117,7 +117,7 @@ export interface ArchiveProject {
 export const earlierProjects: ArchiveProject[] = [
   {
     title: 'Population Trend Prediction',
-    context: 'Academic · Machine learning',
+    context: 'Internship · Infosys',
     year: '2022',
     description: 'Forecast population trends from historical data — preprocessing, model training and evaluation.',
     stack: ['Python', 'Pandas', 'Scikit-learn'],

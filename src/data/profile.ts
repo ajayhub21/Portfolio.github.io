@@ -12,7 +12,7 @@ export const profile = {
   email: 'rajaybe@gmail.com',
   phone: '+91 97871 05400',
   phoneHref: 'tel:+919787105400',
-  resumeUrl: asset('assets/AjayCV.pdf'),
+  resumeUrl: asset('assets/Ajay-R-Frontend-Developer-Resume.pdf'),
   resumeFileName: 'Ajay-R-Frontend-Developer-Resume.pdf',
   siteUrl: 'https://ajayhub21.github.io/Portfolio.github.io/',
   portrait: {
@@ -37,8 +37,8 @@ export const socials: SocialLink[] = [
   {
     id: 'linkedin',
     label: 'LinkedIn',
-    handle: 'in/ajay-aj-474432187',
-    href: 'https://www.linkedin.com/in/ajay-aj-474432187/',
+    handle: 'in/ajay-r-btech',
+    href: 'https://www.linkedin.com/in/ajay-r-btech/',
   },
   {
     id: 'github',

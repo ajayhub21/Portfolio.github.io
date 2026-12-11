@@ -5,7 +5,7 @@ export type Theme = 'dark' | 'light'
 /** Same key the previous portfolio used, so returning visitors keep their choice. */
 export const THEME_STORAGE_KEY = 'portfolio-theme'
 
-const THEME_COLORS: Record<Theme, string> = { dark: '#0a0a0b', light: '#fafaf9' }
+const THEME_COLORS: Record<Theme, string> = { dark: '#040a14', light: '#eef6f9' }
 const listeners = new Set<() => void>()
 
 export function getTheme(): Theme {

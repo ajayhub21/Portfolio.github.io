@@ -3,6 +3,7 @@ export interface Certification {
   code: string
   issuer: string
   issued: string
+  credentialId?: string
   url?: string
 }
 
@@ -21,6 +22,7 @@ export const certifications: Certification[] = [
     code: 'CCDV-F',
     issuer: 'Anthropic',
     issued: 'September 2026',
+    credentialId: 'ANTH608752',
   },
 ]
 

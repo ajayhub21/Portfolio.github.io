@@ -1,4 +1,6 @@
+import { profile } from '../../data/profile'
 import { revealDelay } from '../../lib/style'
+import { Icon } from '../ui/Icon'
 import { SectionHeader } from '../ui/SectionHeader'
 import styles from './About.module.css'
 
@@ -47,6 +49,29 @@ export function About() {
 
         <div className={styles.layout}>
           <div className={styles.story} data-reveal>
+            <figure className={styles.porthole}>
+              <div className={styles.portholeRing}>
+                <img
+                  src={profile.portrait.small}
+                  srcSet={`${profile.portrait.small} 400w, ${profile.portrait.large} 720w`}
+                  sizes="160px"
+                  width={400}
+                  height={400}
+                  alt={`Portrait of ${profile.fullName}`}
+                  loading="lazy"
+                  decoding="async"
+                  className={styles.portrait}
+                />
+              </div>
+              <figcaption className={styles.caption}>
+                <strong>{profile.fullName}</strong>
+                <span>{profile.role}</span>
+                <span className={styles.captionMeta}>
+                  <Icon name="mapPin" size={14} />
+                  {profile.location} · {profile.relocation}
+                </span>
+              </figcaption>
+            </figure>
             <p className={styles.lede}>
               I&rsquo;m a Frontend Developer at Tata Consultancy Services in Chennai, where I&rsquo;ve spent the last four
               years building enterprise web applications for airline ground operations.

@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { navItems } from '../../data/navigation'
 import { profile, professionalSocials } from '../../data/profile'
+import { scrollToTarget } from '../../lib/motion'
 import { toggleTheme, useTheme } from '../../lib/theme'
 import { Icon, type IconName } from '../ui/Icon'
 import styles from './CommandPalette.module.css'
@@ -23,8 +24,7 @@ const goTo = (id: string) => {
   const target = document.getElementById(id)
   if (!target) return
   history.pushState(null, '', `#${id}`)
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  scrollToTarget(target)
 }
 
 const openExternal = (href: string) => window.open(href, '_blank', 'noopener,noreferrer')

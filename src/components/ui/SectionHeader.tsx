@@ -12,7 +12,7 @@ interface SectionHeaderProps {
 /** Consistent section opener: mono index label, h2 and optional lead paragraph. */
 export function SectionHeader({ index, label, title, lead, id }: SectionHeaderProps) {
   return (
-    <header className={styles.header} data-reveal>
+    <header className={styles.header} data-reveal data-parallax="0.06">
       <p className={styles.eyebrow}>
         <span className={styles.index}>{index}</span>
         <span aria-hidden="true" className={styles.rule} />

@@ -10,12 +10,11 @@ const facts = [
   { label: 'Focus', value: 'React · TypeScript' },
 ]
 
+/** Sits on the sea's surface; the WebGL scene behind it supplies the sky, sun or moon and waves. */
 export function Hero() {
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
-      <div className={styles.backdrop} aria-hidden="true" />
-
-      <div className={`container ${styles.grid}`}>
+      <div className={`container ${styles.inner}`} data-parallax="0.3" data-parallax-fade>
         <div className={styles.content}>
           <p className={styles.status}>
             <span className={styles.dot} aria-hidden="true" />
@@ -62,40 +61,20 @@ export function Hero() {
           </div>
         </div>
 
-        <figure className={styles.portrait}>
-          <div className={styles.portraitFrame}>
-            <img
-              src={profile.portrait.large}
-              srcSet={`${profile.portrait.small} 400w, ${profile.portrait.large} 720w`}
-              sizes="(min-width: 1024px) 440px, (min-width: 640px) 60vw, 88vw"
-              width={720}
-              height={720}
-              alt={`Portrait of ${profile.fullName}`}
-              fetchPriority="high"
-              decoding="async"
-              className={styles.portraitImage}
-            />
-          </div>
-          <figcaption className={styles.caption}>
-            <span>
-              <strong>{profile.fullName}</strong>
-              <span className={styles.captionRole}>{profile.role}</span>
-            </span>
-            <span className={styles.captionMeta}>
-              <Icon name="mapPin" size={14} />
-              {profile.relocation}
-            </span>
-          </figcaption>
-        </figure>
-
-        <dl className={styles.facts}>
-          {facts.map((fact) => (
-            <div key={fact.label} className={styles.fact}>
-              <dt>{fact.label}</dt>
-              <dd>{fact.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className={styles.bottom}>
+          <dl className={styles.facts}>
+            {facts.map((fact) => (
+              <div key={fact.label} className={styles.fact}>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <a href="#about" className={styles.dive}>
+            <span className={styles.diveLine} aria-hidden="true" />
+            Scroll to dive in
+          </a>
+        </div>
       </div>
     </section>
   )

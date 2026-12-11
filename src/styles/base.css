@@ -17,12 +17,18 @@ html {
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--nav-height) + var(--space-4));
   background: var(--bg);
+  transition: background-color var(--duration-slow) var(--ease-out);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
+}
+
+/* Lenis drives the scroll position itself; native smoothing would fight it. */
+html.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
 }
 
 @media (pointer: fine) {
@@ -37,7 +43,8 @@ body {
   font-size: var(--text-base);
   line-height: var(--leading-normal);
   color: var(--text);
-  background: var(--bg);
+  /* Transparent so the fixed ocean canvas (z-index -1) shows through; <html> carries --bg. */
+  background: transparent;
   font-feature-settings: 'ss01', 'cv11';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -141,9 +148,6 @@ kbd {
   contain-intrinsic-size: auto 1000px;
 }
 
-.section + .section {
-  border-top: 1px solid var(--border);
-}
 
 .visually-hidden {
   position: absolute !important;

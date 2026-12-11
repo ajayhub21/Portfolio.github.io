@@ -38,17 +38,17 @@ export const currentRole: Role = {
     {
       title: 'Product features',
       items: [
-        'Developed React and TypeScript modules for airline ground operations workflows.',
-        'Implemented real-time updates with SignalR and Azure Web PubSub, including group join/leave and reconnection handling.',
-        'Built image upload with client-side compression, plus admin PDF reporting.',
+        'Built React and TypeScript modules for cabin cleaning, galley and lavatory checks, digital checklists and milestone tracking.',
+        'Implemented real-time acknowledgement notifications with SignalR, and a Web PubSub framework that restores groups after reconnecting.',
+        'Built mobile image upload with client-side compression, admin PDF exports (html2canvas, jsPDF) and an ApexCharts task dashboard.',
       ],
     },
     {
       title: 'Quality & performance',
       items: [
         'Improved rendering performance with memoization, lazy loading and fewer unnecessary re-renders.',
-        'Wrote end-to-end and integration tests with Playwright and React Testing Library.',
-        'Worked in Agile Scrum teams alongside backend, QA and business stakeholders.',
+        'Wrote unit tests with Jest, plus integration and end-to-end tests with React Testing Library and Playwright.',
+        'Deployed builds to SIT and UAT on Azure App Service; mentored junior developers in an Agile/Scrum team.',
       ],
     },
   ],
@@ -61,12 +61,25 @@ export const currentRole: Role = {
     'Vite',
     'SignalR',
     'Azure Web PubSub',
+    'Jest',
     'Playwright',
     'React Testing Library',
+    'Azure App Service',
   ],
 }
 
 export const earlierRoles: Role[] = [
+  {
+    id: 'infosys',
+    role: 'Intern, Machine Learning Project',
+    company: 'Infosys',
+    location: 'Chennai',
+    period: 'Feb 2022 – May 2022',
+    start: '2022-02',
+    end: '2022-05',
+    summary:
+      'Built a Python model to forecast population trends from historical data, covering preprocessing, training and evaluation.',
+  },
   {
     id: 'ciarpro',
     role: 'Web Developer Intern',
@@ -76,7 +89,7 @@ export const earlierRoles: Role[] = [
     start: '2021-04',
     end: '2021-06',
     summary:
-      'Built a task management system in PHP and MySQL with role-based access, scheduling, categories and status tracking.',
+      'Built a task management scheduler with HTML, CSS, JavaScript, PHP and MySQL on Apache, with categories, statuses and role-based access.',
   },
   {
     id: 'megam',
@@ -87,6 +100,6 @@ export const earlierRoles: Role[] = [
     start: '2020-07',
     end: '2020-09',
     summary:
-      'Developed responsive pages and reusable UI pieces with HTML5, CSS3, JavaScript and Bootstrap across desktop, tablet and mobile.',
+      'Developed responsive pages with HTML, CSS, JavaScript and Bootstrap, and fixed bugs found during system integration testing.',
   },
 ]

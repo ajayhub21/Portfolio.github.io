@@ -1,6 +1,6 @@
 /* ==========================================================================
    Design tokens
-   Dark-first, neutral palette with a single "ember" accent.
+   Sea theme: night ocean + moon (dark, default) and sunlit ocean (light), one accent each.
    ========================================================================== */
 
 :root {
@@ -69,55 +69,69 @@
   --z-overlay: 100;
 }
 
-/* Dark (default) */
+/* Dark (default): night sea under a full moon. Accent = moonlit bioluminescent aqua. */
 :root,
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0a0a0b;
-  --bg-elevated: #0f0f11;
-  --surface: #131316;
-  --surface-2: #1a1a1e;
-  --surface-3: #232328;
-  --border: rgb(255 255 255 / 0.08);
-  --border-strong: rgb(255 255 255 / 0.14);
-  --text: #ededec;
-  --text-muted: #a1a1a6;
-  --text-subtle: #7c7c84;
-  --accent: #ff7a45;
-  --accent-strong: #ff9466;
-  --accent-soft: rgb(255 122 69 / 0.12);
-  --accent-contrast: #140904;
+  --bg: #040a14;
+  --bg-elevated: #07111f;
+  /* Panels float over the WebGL ocean, so surfaces are translucent "glass". */
+  --surface: rgb(9 20 36 / 0.74);
+  --surface-2: rgb(18 34 58 / 0.78);
+  --surface-3: rgb(30 50 80 / 0.85);
+  --surface-solid: #0a1626;
+  --border: rgb(160 200 255 / 0.11);
+  --border-strong: rgb(160 200 255 / 0.2);
+  --text: #e6eef8;
+  --text-muted: #a6b5ca;
+  --text-subtle: #8293ab;
+  --accent: #5fe0cf;
+  --accent-strong: #8eeadd;
+  --accent-soft: rgb(95 224 207 / 0.13);
+  --accent-contrast: #03211d;
   --success: #4ade80;
-  --grid-line: rgb(255 255 255 / 0.045);
-  --glow: rgb(255 122 69 / 0.16);
-  /* Small blur radii on purpose: wide blurs are costly to rasterize; borders carry most of the depth. */
-  --shadow-sm: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-md: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 2px 4px rgb(0 0 0 / 0.3), 0 6px 10px -6px rgb(0 0 0 / 0.5);
-  --shadow-lg: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 2px 4px rgb(0 0 0 / 0.35), 0 10px 16px -8px rgb(0 0 0 / 0.6);
-  --nav-bg: rgb(10 10 11 / 0.86);
+  --grid-line: rgb(160 200 255 / 0.06);
+  --glow: rgb(95 224 207 / 0.16);
+  --shadow-sm: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 2px 4px rgb(0 0 0 / 0.3), 0 6px 10px -6px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 1px 0 rgb(255 255 255 / 0.07) inset, 0 2px 4px rgb(0 0 0 / 0.35), 0 10px 16px -8px rgb(0 0 0 / 0.6);
+  --nav-bg: rgb(4 10 20 / 0.72);
+  /* Static fallback scene (before WebGL loads, or without it) */
+  --sky-top: #030814;
+  --sky-horizon: #0c1f3a;
+  --sea-top: #071a30;
+  --sea-deep: #020712;
+  --celestial: radial-gradient(circle, #f4f7ff 0 34%, rgb(190 210 255 / 0.25) 36%, transparent 70%);
 }
 
+/* Light: a sunlit sea. Accent = warm sun coral. */
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #fafaf9;
+  --bg: #eef6f9;
   --bg-elevated: #ffffff;
-  --surface: #ffffff;
-  --surface-2: #f4f4f2;
-  --surface-3: #ebebe8;
-  --border: rgb(10 10 11 / 0.09);
-  --border-strong: rgb(10 10 11 / 0.16);
-  --text: #111113;
-  --text-muted: #52525b;
-  --text-subtle: #6b6b73;
+  --surface: rgb(255 255 255 / 0.74);
+  --surface-2: rgb(232 242 247 / 0.82);
+  --surface-3: rgb(214 229 238 / 0.9);
+  --surface-solid: #ffffff;
+  --border: rgb(11 42 66 / 0.11);
+  --border-strong: rgb(11 42 66 / 0.2);
+  --text: #0a1e30;
+  --text-muted: #34506a;
+  --text-subtle: #4d6680;
   --accent: #c2410c;
   --accent-strong: #9a3412;
-  --accent-soft: rgb(194 65 12 / 0.08);
+  --accent-soft: rgb(194 65 12 / 0.09);
   --accent-contrast: #ffffff;
   --success: #15803d;
-  --grid-line: rgb(10 10 11 / 0.05);
-  --glow: rgb(255 122 69 / 0.18);
-  --shadow-sm: 0 1px 2px rgb(16 16 20 / 0.06), 0 0 0 1px rgb(16 16 20 / 0.02);
-  --shadow-md: 0 2px 4px rgb(16 16 20 / 0.05), 0 6px 10px -6px rgb(16 16 20 / 0.12);
-  --shadow-lg: 0 2px 4px rgb(16 16 20 / 0.06), 0 10px 16px -8px rgb(16 16 20 / 0.16);
-  --nav-bg: rgb(250 250 249 / 0.88);
+  --grid-line: rgb(11 42 66 / 0.06);
+  --glow: rgb(251 146 60 / 0.22);
+  --shadow-sm: 0 1px 2px rgb(10 40 64 / 0.07), 0 0 0 1px rgb(10 40 64 / 0.02);
+  --shadow-md: 0 2px 4px rgb(10 40 64 / 0.06), 0 6px 10px -6px rgb(10 40 64 / 0.14);
+  --shadow-lg: 0 2px 4px rgb(10 40 64 / 0.07), 0 10px 16px -8px rgb(10 40 64 / 0.18);
+  --nav-bg: rgb(238 246 249 / 0.78);
+  --sky-top: #8cc8ec;
+  --sky-horizon: #e8f4f9;
+  --sea-top: #d9eff5;
+  --sea-deep: #c6e6ef;
+  --celestial: radial-gradient(circle, #fffbea 0 30%, rgb(255 214 140 / 0.45) 34%, transparent 70%);
 }

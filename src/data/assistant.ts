@@ -75,21 +75,21 @@ export const assistantTopics: AssistantTopic[] = [
     id: 'testing',
     keywords: ['test', 'testing', 'playwright', 'jest', 'rtl', 'testing library', 'quality'],
     response:
-      'Ajay writes end-to-end and integration tests with **Playwright** and component tests with **Jest and React Testing Library**.',
+      'Ajay writes unit tests with **Jest**, and integration and end-to-end tests with **React Testing Library** and **Playwright** for critical user flows.',
   },
   {
     id: 'skills',
     weight: 0.6,
     keywords: ['skills', 'tech stack', 'stack', 'technologies', 'tools', 'languages'],
     response:
-      '**Frontend:** React.js, TypeScript, JavaScript, HTML5, CSS3\n**UI:** Tailwind CSS, Bootstrap, component libraries\n**State & APIs:** Redux Toolkit, RTK Query, Axios, REST\n**Testing:** Playwright, Jest, React Testing Library\n**Cloud & real-time:** Azure, Web PubSub, SignalR, App Service\n**Tools:** Git, GitHub, Vite',
+      '**Frontend:** React.js, TypeScript, JavaScript, HTML5, CSS3\n**UI:** Tailwind CSS, Bootstrap, component libraries\n**State & APIs:** Redux Toolkit, RTK Query, Axios, REST\n**Testing:** Playwright, Jest, React Testing Library\n**Cloud & real-time:** Azure, Web PubSub, SignalR, App Service\n**Tools:** Git, GitHub, TortoiseSVN, Vite\n**Backend exposure:** Node.js, Express, MongoDB, PHP, MySQL',
   },
   {
     id: 'experience',
     weight: 0.5,
     keywords: ['experience', 'career', 'history', 'work', 'internship', 'years'],
     response:
-      '**TCS** — Frontend Developer, Jul 2022 – present\n**Ciarpro Tech** — Web Developer Intern, Apr – Jun 2021\n**Megam Solutions** — Frontend Developer Intern, Jul – Sep 2020',
+      '**TCS** — Frontend Developer, Jul 2022 – present\n**Infosys** — ML project intern, Feb – May 2022\n**Ciarpro Tech** — Web Developer Intern, Apr – Jun 2021\n**Megam Solutions** — Frontend Developer Intern, Jul – Sep 2020',
   },
   {
     id: 'projects',
@@ -101,7 +101,7 @@ export const assistantTopics: AssistantTopic[] = [
   {
     id: 'certification',
     keywords: ['certification', 'certified', 'certificate', 'anthropic', 'claude', 'ccdv'],
-    response: 'Ajay holds the **Claude Certified Developer – Foundations (CCDV-F)** certification from Anthropic, issued September 2026.',
+    response: 'Ajay holds the **Claude Certified Developer – Foundations (CCDV-F)** certification from Anthropic, issued September 2026 (credential ID ANTH608752).',
   },
   {
     id: 'education',
@@ -122,7 +122,7 @@ export const assistantTopics: AssistantTopic[] = [
   {
     id: 'contact',
     keywords: ['contact', 'email', 'mail', 'phone', 'reach', 'connect', 'get in touch', 'linkedin', 'github', 'hire'],
-    response: `**Email:** ${profile.email}\n**LinkedIn:** linkedin.com/in/ajay-aj-474432187\n**GitHub:** github.com/ajayhub21\n**Phone:** ${profile.phone}`,
+    response: `**Email:** ${profile.email}\n**LinkedIn:** linkedin.com/in/ajay-r-btech\n**GitHub:** github.com/ajayhub21\n**Phone:** ${profile.phone}`,
   },
   {
     id: 'hobbies',
