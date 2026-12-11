@@ -10,7 +10,6 @@ export function Skills() {
       <div className="container">
         <SectionHeader
           id="skills-title"
-          index="04"
           label="Skills"
           title={
             <>

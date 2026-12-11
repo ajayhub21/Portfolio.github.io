@@ -2,6 +2,27 @@
    Base: reset, typography, layout primitives, accessibility helpers
    ========================================================================== */
 
+/* Width-matched local fallbacks, so text doesn't reflow when the webfonts swap in (no CLS). */
+@font-face {
+  font-family: 'Fraunces Fallback';
+  font-style: normal;
+  src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Times');
+  size-adjust: 94%;
+}
+
+@font-face {
+  font-family: 'Fraunces Fallback';
+  font-style: italic;
+  src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT'), local('Times Italic');
+  size-adjust: 90%;
+}
+
+@font-face {
+  font-family: 'Instrument Sans Fallback';
+  src: local('Arial'), local('ArialMT'), local('Helvetica');
+  size-adjust: 100.6%;
+}
+
 *,
 *::before,
 *::after {
@@ -96,9 +117,17 @@ h1,
 h2,
 h3,
 h4 {
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 500;
   line-height: var(--leading-snug);
   letter-spacing: var(--tracking-snug);
+}
+
+/* Italic serif for emphasis inside headings, e.g. "through thoughtful engineering." */
+:where(h1, h2) em {
+  font-style: italic;
+  font-weight: 400;
 }
 
 /* Balancing is a multi-pass layout; reserve it for the large headings where it shows. */

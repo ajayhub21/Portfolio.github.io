@@ -37,7 +37,6 @@ export function About() {
       <div className="container">
         <SectionHeader
           id="about-title"
-          index="01"
           label="About"
           title={
             <>

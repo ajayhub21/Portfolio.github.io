@@ -20,10 +20,10 @@ SRC = ROOT / "design" / "source-images"
 OUT = ROOT / "public"
 IMG = OUT / "images"
 
-BG = (10, 10, 11)
-TEXT = (237, 237, 236)
-MUTED = (161, 161, 166)
-ACCENT = (255, 122, 69)
+BG = (4, 10, 20)
+TEXT = (230, 238, 248)
+MUTED = (166, 181, 202)
+ACCENT = (95, 224, 207)
 
 
 def load(name: str) -> Image.Image:

@@ -15,11 +15,11 @@
 
 .archiveTitle {
   margin-bottom: var(--space-4);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--text-sm);
   font-weight: 400;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--text-subtle);
 }
 
@@ -36,7 +36,7 @@
 }
 
 .archiveYear {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-sm);
   color: var(--text-subtle);
   font-variant-numeric: tabular-nums;
@@ -55,8 +55,9 @@
 .archiveContext {
   grid-column: 2;
   font-size: var(--text-xs);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   color: var(--text-subtle);
+  font-variant-numeric: tabular-nums;
 }
 
 @media (min-width: 768px) {

@@ -36,7 +36,6 @@ export function Contact() {
       <div className="container">
         <SectionHeader
           id="contact-title"
-          index="06"
           label="Contact"
           title={
             <>

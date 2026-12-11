@@ -47,35 +47,77 @@ float noise(vec2 p) {
              mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x), u.y);
 }
 
-// Sum of sharpened directional sines. x = height, yz = gradient.
-// 'dist' fades out high frequencies far away so the horizon doesn't shimmer.
+// Ocean: a sum of sharpened directional sines (exp(sin x - 1) gives peaky crests, wide troughs).
+#define WAVE_AMP 0.72
+#define WAVE_FREQ 0.21
+#define WAVE_MAX 1.4
+#define WAVE_MEAN 0.42
+
+// Height only, first 4 swells: the geometry we trace rays against.
+float swell(vec2 p, float t) {
+  float h = 0.0;
+  float amp = WAVE_AMP;
+  float freq = WAVE_FREQ;
+  float speed = 0.62;
+  vec2 dir = vec2(0.96, 0.28);
+  mat2 rot = mat2(0.8, -0.6, 0.6, 0.8);
+  for (int i = 0; i < 4; i++) {
+    h += amp * exp(sin(dot(dir, p) * freq + t * speed) - 1.0);
+    dir = rot * dir;
+    freq *= 1.72;
+    amp *= 0.52;
+    speed *= 1.2;
+  }
+  return h;
+}
+
+// Same swells plus finer chop, with the analytic gradient for lighting. x = height, yz = gradient.
+// 'dist' fades out small waves far away so the horizon doesn't shimmer.
 vec3 waves(vec2 p, float t, float dist) {
   float h = 0.0;
   vec2 g = vec2(0.0);
-  float amp = 0.15;
-  float freq = 0.6;
-  float speed = 0.85;
+  float amp = WAVE_AMP;
+  float freq = WAVE_FREQ;
+  float speed = 0.62;
   vec2 dir = vec2(0.96, 0.28);
   mat2 rot = mat2(0.8, -0.6, 0.6, 0.8);
-  for (int i = 0; i < 7; i++) {
+  for (int i = 0; i < 8; i++) {
     float x = dot(dir, p) * freq + t * speed;
     float e = exp(sin(x) - 1.0);
-    float lod = exp(-dist * freq * 0.006);
+    float lod = exp(-dist * freq * 0.008);
     h += amp * e;
     g += amp * e * cos(x) * freq * dir * lod;
     dir = rot * dir;
     freq *= 1.72;
-    amp *= 0.56;
-    speed *= 1.22;
+    amp *= 0.52;
+    speed *= 1.2;
   }
   return vec3(h, g);
 }
 
-// Cheap 3-wave version: only used to place the waterline while diving.
-float waveLine(vec2 p, float t) {
-  return 0.15 * exp(sin(dot(vec2(0.96, 0.28), p) * 0.6 + t * 0.85) - 1.0)
-       + 0.084 * exp(sin(dot(vec2(0.6, 0.8), p) * 1.03 + t * 1.04) - 1.0)
-       + 0.047 * exp(sin(dot(vec2(0.0, 1.0), p) * 1.78 + t * 1.27) - 1.0) - 0.06;
+// March the ray between the crest and trough planes, then refine: real wave silhouettes.
+float traceSea(vec3 ro, vec3 rd) {
+  float t0 = max((ro.y - WAVE_MAX) / -rd.y, 0.0);
+  float t1 = min(ro.y / -rd.y, 400.0);
+  float dt = (t1 - t0) / 16.0;
+  float lo = t0;
+  float hi = t1;
+  for (int i = 1; i <= 16; i++) {
+    float t = t0 + dt * float(i);
+    vec3 p = ro + rd * t;
+    if (p.y < swell(p.xz, uTime)) {
+      hi = t;
+      break;
+    }
+    lo = t;
+  }
+  for (int i = 0; i < 6; i++) {
+    float mid = 0.5 * (lo + hi);
+    vec3 p = ro + rd * mid;
+    if (p.y < swell(p.xz, uTime)) hi = mid;
+    else lo = mid;
+  }
+  return hi;
 }
 
 vec3 skyGradient(vec3 rd, vec3 sunDir, vec3 moonDir) {
@@ -138,7 +180,7 @@ vec3 sky(vec3 rd, vec3 sunDir, vec3 moonDir) {
 vec3 aboveWater(vec3 ro, vec3 rd, vec3 sunDir, vec3 moonDir) {
   if (rd.y >= 0.0) return sky(rd, sunDir, moonDir);
 
-  float t = -ro.y / rd.y;
+  float t = traceSea(ro, rd);
   vec3 p = ro + rd * t;
   vec3 w = waves(p.xz, uTime, t);
   vec3 n = normalize(vec3(-w.y, 1.0, -w.z));
@@ -149,9 +191,15 @@ vec3 aboveWater(vec3 ro, vec3 rd, vec3 sunDir, vec3 moonDir) {
   vec3 refl = skyGradient(rr, sunDir, moonDir);
   vec3 deep = mix(vec3(0.008, 0.035, 0.075), vec3(0.06, 0.33, 0.45), uDay);
   vec3 crest = mix(vec3(0.02, 0.07, 0.12), vec3(0.2, 0.6, 0.65), uDay);
-  vec3 water = mix(deep, crest, smoothstep(0.08, 0.3, w.x) * 0.5);
+  float height = w.x / WAVE_MAX;
+  vec3 water = mix(deep, crest, smoothstep(0.25, 0.85, height) * 0.7);
 
   vec3 col = mix(water, refl, fres);
+
+  // Foam on the tallest, steepest crests, broken up so it reads as spray, not paint.
+  float foam = smoothstep(0.62, 0.86, height) * smoothstep(0.3, 0.75, noise(p.xz * 1.7 + uTime * 0.4));
+  foam *= exp(-t * 0.025);
+  col = mix(col, mix(vec3(0.32, 0.42, 0.55), vec3(0.97, 0.99, 1.0), uDay), foam * mix(0.35, 0.75, uDay));
 
   // Glitter path under the sun / moon
   float sunVis = smoothstep(-0.02, 0.06, sunDir.y) * uDay;
@@ -177,10 +225,10 @@ vec3 underWater(vec3 ro, vec3 rd, vec2 uv) {
 
   // The surface seen from below, rippling, fading with distance.
   if (rd.y > 0.0) {
-    float t = -ro.y / rd.y;
+    float t = (WAVE_MEAN - ro.y) / rd.y;
     vec3 p = ro + rd * t;
     vec3 w = waves(p.xz, uTime, t * 2.0);
-    float ripple = smoothstep(0.1, 0.32, w.x + length(w.yz) * 0.25);
+    float ripple = smoothstep(0.25, 0.8, w.x / WAVE_MAX + length(w.yz) * 0.15);
     vec3 surf = mix(vec3(0.08, 0.2, 0.32), vec3(0.97, 1.0, 1.0), uDay);
     float fade = exp(-t * 0.28);
     col = mix(col, surf, fade * (0.35 + 0.4 * ripple) * mix(0.8, 0.5, uDay));
@@ -228,7 +276,7 @@ void main() {
   vec3 rd = normalize(uv.x * right + uv.y * up + FOCAL * fwd);
 
   float dive = smoothstep(0.0, 1.0, uDive);
-  vec3 ro = vec3(0.0, mix(1.05, -1.3, dive) - uDepth * 5.0, 0.0);
+  vec3 ro = vec3(0.0, mix(2.5, -1.4, dive) - uDepth * 5.0, 0.0);
 
   // Sun and moon live where uLight puts them on screen; the sun sets as night falls and vice versa.
   vec3 f0 = vec3(0.0, sin(restPitch), -cos(restPitch));
@@ -240,15 +288,15 @@ void main() {
   vec3 moonDir = normalize(moonS.x * r0 + moonS.y * u0 + FOCAL * f0);
 
   vec3 col;
-  if (ro.y > 0.45) {
+  if (ro.y > WAVE_MAX + 0.1) {
     col = aboveWater(ro, rd, sunDir, moonDir);
-  } else if (ro.y < -0.5) {
+  } else if (ro.y < -0.1) {
     col = underWater(ro, rd, uv);
   } else {
     // Crossing the surface: split the frame along a moving waterline.
     vec3 np = ro + rd * 0.6;
-    float wl = waveLine(np.xz, uTime);
-    float under = smoothstep(-0.012, 0.012, wl - np.y);
+    float wl = swell(np.xz, uTime);
+    float under = smoothstep(-0.015, 0.015, wl - np.y);
     vec3 a = aboveWater(ro, rd, sunDir, moonDir);
     vec3 b = underWater(ro, rd, uv);
     col = mix(a, b, under);

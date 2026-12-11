@@ -7,7 +7,7 @@ Live at **https://ajayhub21.github.io/Portfolio.github.io/**.
 
 - React 18 + TypeScript, built with Vite
 - CSS Modules on top of a small token-based design system (`src/styles/tokens.css`)
-- Geist and Geist Mono, self-hosted through Fontsource
+- Fraunces (display serif) and Instrument Sans (text), self-hosted through Fontsource
 - A hand-written WebGL ocean (`src/scene/`): sun by day, moon and stars by night; scrolling dives the camera under the waves
 - Lenis for smooth wheel scrolling, plus a small scroll-linked parallax helper (`src/lib/motion.ts`)
 - Vitest + Testing Library, ESLint (typescript-eslint, react-hooks)
@@ -68,7 +68,7 @@ Edit the files in `src/data/` — components read everything from there.
 
 | Token group | Values |
 | --- | --- |
-| Color | Sea theme. Dark: night navy `#040a14`, text `#e6eef8`, moonlit aqua accent `#5fe0cf`. Light: sky `#eef6f9`, text `#0a1e30`, sun coral accent `#c2410c`. Panels are translucent glass over the ocean |
+| Color | Sea theme. Dark: night navy `#040a14`, text `#e6eef8`, moonlit aqua accent `#5fe0cf`. Light: sky `#eef6f9`, text `#0a1e30`, deep lagoon teal accent `#0b6e8a`. Panels are translucent glass over the ocean |
 | Type | Geist (UI), Geist Mono (labels, metadata); fluid scale from `--text-xs` to `--text-display` |
 | Spacing | 4px base (`--space-1` … `--space-24`), fluid section padding |
 | Radius | 4 / 6 / 10 / 14 / 20px — deliberately modest |

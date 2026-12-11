@@ -1,25 +1,48 @@
+/*
+ * Buttons: squared-off, typeset like print, and on hover a wave-edged tide
+ * rises from the bottom (instant colour swap when reduced motion is preferred).
+ */
 .button {
+  --tide: var(--accent-strong);
+  --tide-text: var(--accent-contrast);
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  border-radius: var(--radius-md);
-  border: 1px solid transparent;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  gap: 0.6em;
+  border-radius: 2px;
+  border: 1.5px solid transparent;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0.005em;
   white-space: nowrap;
   user-select: none;
   transition:
-    background-color var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out),
-    transform var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out);
+    color var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out);
 }
 
-.button:active {
-  transform: translateY(1px);
+/* The tide: a block with a wavy top edge drawn by two mask layers. */
+.button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -12px;
+  right: -12px;
+  top: -8px;
+  bottom: 0;
+  background: var(--tide);
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8'%3E%3Cpath d='M0 4c6 0 6-4 12-4s6 4 12 4v4H0z'/%3E%3C/svg%3E") 0 0 / 24px 8px repeat-x,
+    linear-gradient(#000 0 0) 0 8px / 100% 100% no-repeat;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8'%3E%3Cpath d='M0 4c6 0 6-4 12-4s6 4 12 4v4H0z'/%3E%3C/svg%3E") 0 0 / 24px 8px repeat-x,
+    linear-gradient(#000 0 0) 0 8px / 100% 100% no-repeat;
+  transform: translateY(102%);
+  transition: transform var(--duration-slow) var(--ease-out);
 }
 
 .button svg {
@@ -27,28 +50,59 @@
   transition: transform var(--duration-base) var(--ease-out);
 }
 
+.button:focus-visible {
+  outline-offset: 3px;
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
 @media (hover: hover) {
+  .button:hover::before {
+    transform: translateY(0);
+  }
+
   .button:hover svg:last-child:not(:first-child) {
-    transform: translateX(2px);
+    transform: translateX(3px);
   }
 }
 
-/* Sizes: every size meets the 40px+ target; lg hits 48px for primary CTAs */
-.sm {
-  min-height: 36px;
-  padding: 0 var(--space-3);
-  font-size: var(--text-sm);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .button:hover::before {
+    animation: swell 1.6s linear infinite;
+  }
 }
 
-.md {
-  min-height: 42px;
+@keyframes swell {
+  to {
+    -webkit-mask-position: 24px 0, 0 8px;
+    mask-position: 24px 0, 0 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button::before {
+    transition: none;
+  }
+}
+
+/* Sizes: every size meets the 40px+ target; lg hits 50px for primary CTAs */
+.sm {
+  min-height: 36px;
   padding: 0 var(--space-4);
   font-size: var(--text-sm);
 }
 
-.lg {
-  min-height: 48px;
+.md {
+  min-height: 44px;
   padding: 0 var(--space-5);
+  font-size: var(--text-sm);
+}
+
+.lg {
+  min-height: 50px;
+  padding: 0 var(--space-6);
   font-size: var(--text-base);
 }
 
@@ -58,39 +112,48 @@
   }
 }
 
+/* Primary: solid accent; the tide is a deeper shade of it. */
 .primary {
   background: var(--accent);
   color: var(--accent-contrast);
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.2) inset, 0 4px 10px -6px var(--accent);
+  border-color: var(--accent);
 }
 
 @media (hover: hover) {
   .primary:hover {
-    background: var(--accent-strong);
+    border-color: var(--accent-strong);
   }
 }
 
+/* Secondary: an outline in the text colour; the tide fills it with that colour. */
 .secondary {
+  --tide: var(--text);
   background: var(--surface);
   color: var(--text);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-sm);
+  border-color: var(--text);
 }
 
 @media (hover: hover) {
   .secondary:hover {
-    background: var(--surface-2);
-    border-color: var(--text-subtle);
+    color: var(--bg);
   }
 }
 
+/* Ghost: text with an underline that the tide does not touch. */
 .ghost {
   color: var(--text-muted);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.ghost::before {
+  display: none;
 }
 
 @media (hover: hover) {
   .ghost:hover {
     color: var(--text);
-    background: var(--surface-2);
+    text-decoration-color: var(--accent);
   }
 }

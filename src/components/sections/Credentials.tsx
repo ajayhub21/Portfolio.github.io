@@ -7,7 +7,7 @@ export function Credentials() {
   return (
     <section id="credentials" className="section" aria-labelledby="credentials-title">
       <div className="container">
-        <SectionHeader id="credentials-title" index="05" label="Credentials" title="Certifications & education" />
+        <SectionHeader id="credentials-title" label="Credentials" title="Certifications & education" />
 
         <div className={styles.grid}>
           <div className={styles.column} data-reveal>

@@ -9,7 +9,6 @@ export function Projects() {
       <div className="container">
         <SectionHeader
           id="projects-title"
-          index="03"
           label="Selected work"
           title={
             <>

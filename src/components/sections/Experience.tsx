@@ -10,7 +10,6 @@ export function Experience() {
       <div className="container">
         <SectionHeader
           id="experience-title"
-          index="02"
           label="Experience"
           title={
             <>
