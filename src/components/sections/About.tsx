@@ -1,7 +1,9 @@
+import type { CSSProperties } from 'react'
 import { profile } from '../../data/profile'
 import { revealDelay } from '../../lib/style'
 import { Icon } from '../ui/Icon'
 import { SectionHeader } from '../ui/SectionHeader'
+import { SplitText } from '../ui/SplitText'
 import styles from './About.module.css'
 
 const focusAreas = [
@@ -46,8 +48,8 @@ export function About() {
         />
 
         <div className={styles.layout}>
-          <div className={styles.story} data-reveal>
-            <figure className={styles.porthole}>
+          <div className={styles.story}>
+            <figure className={styles.porthole} data-fade>
               <div className={styles.portholeRing}>
                 <img
                   src={profile.portrait.small}
@@ -70,16 +72,18 @@ export function About() {
                 </span>
               </figcaption>
             </figure>
-            <p className={styles.lede}>
-              I&rsquo;m a Frontend Developer at Tata Consultancy Services in Chennai, where I&rsquo;ve spent the last four
-              years building enterprise web applications for airline ground operations.
+            <p className={styles.lede} data-split style={{ '--step': '24ms' } as CSSProperties}>
+              <SplitText>
+                I&rsquo;m a Frontend Developer at Tata Consultancy Services in Chennai, where I&rsquo;ve spent the last
+                four years building enterprise web applications for airline ground operations.
+              </SplitText>
             </p>
-            <p>
+            <p data-fade style={revealDelay(1)}>
               Most of my work sits where product complexity meets UI: turning sprawling legacy workflows into a single
               micro-frontend experience, designing reusable components other teams build on, and wiring real-time
               updates with SignalR and Azure Web PubSub so screens reflect what&rsquo;s happening on the ground.
             </p>
-            <p>
+            <p data-fade style={revealDelay(2)}>
               I care about the parts users never see — clear component boundaries, typed data flow, render
               performance and test coverage — because they decide how fast a product can keep changing.
             </p>
@@ -87,7 +91,7 @@ export function About() {
 
           <ul className={styles.focus} aria-label="Focus areas">
             {focusAreas.map((area, i) => (
-              <li key={area.title} className={styles.focusItem} data-reveal style={revealDelay(i % 2)}>
+              <li key={area.title} className={styles.focusItem} data-fade style={revealDelay(i % 2)}>
                 <h3 className={styles.focusTitle}>{area.title}</h3>
                 <p className={styles.focusBody}>{area.body}</p>
               </li>

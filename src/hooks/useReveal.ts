@@ -3,8 +3,8 @@ import { useEffect } from 'react'
 /**
  * Scroll reveals, as progressive enhancement:
  * - `[data-reveal]` blocks fade up once, the first time they enter the viewport.
- * - `[data-split]` headings toggle `data-inview` both ways, so their words fade in one by one on the
- *   way in and fade out again on the way out.
+ * - `[data-split]` text and `[data-fade]` blocks toggle `data-inview` both ways: split words fade in
+ *   one by one on the way in, blocks fade up, and both fade out again on the way out.
  * Elements stay fully visible if JS or IntersectionObserver is unavailable, and the CSS only hides
  * them when the user has not asked for reduced motion.
  */
@@ -33,7 +33,7 @@ export function useReveal(): void {
     )
 
     document.querySelectorAll('[data-reveal]').forEach((el) => once.observe(el))
-    document.querySelectorAll('[data-split]').forEach((el) => both.observe(el))
+    document.querySelectorAll('[data-split], [data-fade]').forEach((el) => both.observe(el))
     root.classList.add('reveal-ready')
 
     return () => {

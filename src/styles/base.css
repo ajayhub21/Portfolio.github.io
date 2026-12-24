@@ -217,7 +217,8 @@ kbd {
       opacity 600ms ease-in-out,
       transform 600ms ease-in-out,
       filter 600ms ease-in-out;
-    transition-delay: calc(var(--i, 0) * 22ms);
+    /* Capped so long paragraphs don't trail off slowly. */
+    transition-delay: min(calc(var(--i, 0) * 22ms), 300ms);
   }
 
   .reveal-ready [data-split][data-inview] .tw {
@@ -225,7 +226,25 @@ kbd {
     transform: none;
     filter: none;
     transition-duration: 800ms;
-    transition-delay: calc(var(--i, 0) * 55ms);
+    /* --step: per-word stagger; paragraphs use a shorter one than headings. */
+    transition-delay: calc(var(--i, 0) * var(--step, 55ms));
+  }
+
+  /* Blocks that fade up on the way in and fade out on the way out. */
+  .reveal-ready [data-fade] {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    transition:
+      opacity 600ms ease-in-out,
+      transform 600ms ease-in-out;
+  }
+
+  .reveal-ready [data-fade][data-inview] {
+    opacity: 1;
+    transform: none;
+    transition-duration: var(--duration-reveal);
+    transition-timing-function: var(--ease-out);
+    transition-delay: calc(var(--reveal-delay, 0) * 120ms);
   }
 
   /* The hero headline plays once on page load from CSS alone, so it doesn't wait for the app's
