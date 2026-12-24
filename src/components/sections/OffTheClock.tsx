@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { lifePhotos } from '../../data/life'
 import { socials } from '../../data/profile'
 import { Icon } from '../ui/Icon'
@@ -5,10 +6,31 @@ import styles from './OffTheClock.module.css'
 
 const instagram = socials.find((s) => s.id === 'instagram')
 
-/** Lightweight replacement for the old 3D dome gallery: a native scroll-snap strip with lazy images. */
+/** A native scroll-snap strip of personal photos. */
 export function OffTheClock() {
+  const sectionRef = useRef<HTMLElement>(null)
+  // Browser lazy-loading is unreliable for images hidden sideways in a scroll strip (iOS Safari can
+  // leave them unloaded, showing only alt text). Load every photo once the section comes near instead.
+  const [near, setNear] = useState(false)
+
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el || near) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNear(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '800px 0px' },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [near])
+
   return (
-    <section className={`section ${styles.section}`} aria-labelledby="life-title">
+    <section ref={sectionRef} className={`section ${styles.section}`} aria-labelledby="life-title">
       <div className={`container ${styles.header}`}>
         <div>
           <h2 id="life-title" className={styles.title}>
@@ -28,7 +50,14 @@ export function OffTheClock() {
       <ul className={styles.strip} aria-label="Personal photos" tabIndex={0} data-parallax="-0.05">
         {lifePhotos.map((photo) => (
           <li key={photo.src} className={styles.item}>
-            <img src={photo.src} alt={photo.alt} width={480} height={600} loading="lazy" decoding="async" />
+            <img
+              src={photo.src}
+              alt={photo.alt}
+              width={480}
+              height={600}
+              loading={near ? 'eager' : 'lazy'}
+              decoding="async"
+            />
           </li>
         ))}
       </ul>

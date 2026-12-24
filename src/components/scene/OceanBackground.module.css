@@ -51,6 +51,11 @@
   height: var(--body-size, 22vh);
   translate: -50% -50%;
   background: var(--celestial);
+  transition: opacity 0.6s ease;
+}
+
+.fallback[data-scrolled]::after {
+  opacity: 0;
 }
 
 .canvas {

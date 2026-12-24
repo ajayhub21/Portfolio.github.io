@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { copyText } from '../lib/clipboard'
 
 type CopyState = 'idle' | 'copied' | 'error'
 
@@ -11,12 +12,7 @@ export function useCopy(resetAfter = 2000) {
 
   const copy = useCallback(
     async (text: string) => {
-      try {
-        await navigator.clipboard.writeText(text)
-        setState('copied')
-      } catch {
-        setState('error')
-      }
+      setState((await copyText(text)) ? 'copied' : 'error')
       window.clearTimeout(timer.current)
       timer.current = window.setTimeout(() => setState('idle'), resetAfter)
     },

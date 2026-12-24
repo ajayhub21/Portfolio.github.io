@@ -29,7 +29,7 @@ export function Hero() {
           </p>
 
           <h1 id="hero-title" className={styles.title}>
-            Building scalable digital experiences <span className={styles.titleMuted}>through thoughtful engineering.</span>
+            Hi, I&rsquo;m Ajay. <span className={styles.titleMuted}>I build React and TypeScript apps for enterprise teams.</span>
           </h1>
 
           <p className={styles.intro}>{profile.intro}</p>

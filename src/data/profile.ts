@@ -19,9 +19,9 @@ export const profile = {
     small: asset('images/portrait-400.webp'),
     large: asset('images/portrait-720.webp'),
   },
-  headline: 'Building scalable digital experiences through thoughtful engineering.',
+  headline: 'Hi, I’m Ajay. I build React and TypeScript apps for enterprise teams.',
   intro:
-    "I’m Ajay, a Frontend Developer specializing in React.js, TypeScript and modern frontend architecture. I build maintainable, performant and user-focused applications.",
+    "For the last four years I’ve built enterprise web apps for airline ground operations, from shared component libraries to real-time updates and micro-frontends.",
 } as const
 
 export type SocialId = 'linkedin' | 'github' | 'instagram'

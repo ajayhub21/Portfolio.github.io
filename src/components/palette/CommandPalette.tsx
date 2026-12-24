@@ -5,6 +5,7 @@ import { scrollToTarget } from '../../lib/motion'
 import { toggleTheme, useTheme } from '../../lib/theme'
 import { Icon, type IconName } from '../ui/Icon'
 import styles from './CommandPalette.module.css'
+import { copyText } from '../../lib/clipboard'
 
 interface Command {
   id: string
@@ -67,10 +68,9 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         icon: 'copy',
         keywords: 'mail contact',
         run: () => {
-          navigator.clipboard
-            ?.writeText(profile.email)
-            .then(() => setNotice('Email address copied to clipboard.'))
-            .catch(() => setNotice(''))
+          void copyText(profile.email).then((ok) =>
+            setNotice(ok ? 'Email address copied to clipboard.' : `Couldn’t copy. The address is ${profile.email}.`),
+          )
         },
       },
       {

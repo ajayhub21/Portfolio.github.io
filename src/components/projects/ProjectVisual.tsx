@@ -58,22 +58,72 @@ function FormBuilder() {
         <code>
           <span className={styles.p}>{'{'}</span>
           {'\n  '}
-          <span className={styles.k}>"field"</span>: <span className={styles.s}>"flightNo"</span>,{'\n  '}
-          <span className={styles.k}>"type"</span>: <span className={styles.s}>"text"</span>,{'\n  '}
+          <span className={styles.k}>"title"</span>: <span className={styles.s}>"Cabin checklist"</span>,{'\n  '}
+          <span className={styles.k}>"fields"</span>: <span className={styles.p}>[</span>
+          {'\n    '}
+          <span className={styles.p}>{'{ '}</span>
+          <span className={styles.k}>"id"</span>: <span className={styles.s}>"flightNo"</span>,{'\n      '}
+          <span className={styles.k}>"type"</span>: <span className={styles.s}>"text"</span>,{' '}
           <span className={styles.k}>"required"</span>: <span className={styles.n}>true</span>
+          <span className={styles.p}>{' },'}</span>
+          {'\n    '}
+          <span className={styles.p}>{'{ '}</span>
+          <span className={styles.k}>"id"</span>: <span className={styles.s}>"status"</span>,{'\n      '}
+          <span className={styles.k}>"type"</span>: <span className={styles.s}>"choice"</span>,{'\n      '}
+          <span className={styles.k}>"options"</span>: <span className={styles.p}>[</span>
+          <span className={styles.s}>"Ready"</span>, <span className={styles.s}>"Delayed"</span>
+          <span className={styles.p}>{'] },'}</span>
+          {'\n    '}
+          <span className={styles.p}>{'{ '}</span>
+          <span className={styles.k}>"id"</span>: <span className={styles.s}>"notes"</span>,{' '}
+          <span className={styles.k}>"type"</span>: <span className={styles.s}>"textarea"</span>
+          <span className={styles.p}>{' }'}</span>
+          {'\n  '}
+          <span className={styles.p}>]</span>
           {'\n'}
           <span className={styles.p}>{'}'}</span>
         </code>
       </pre>
+
       <span className={styles.arrow}>→</span>
+
+      {/* An illustration of the generated form, not a working one: plain spans, hidden from assistive tech. */}
       <div className={styles.rendered}>
-        <span className={styles.fieldLabel}>
-          Flight no. <em>*</em>
+        <span className={styles.formBand} />
+        <span className={styles.formHead}>
+          <span className={styles.formTitle}>Cabin checklist</span>
+          <span className={styles.formSub}>Generated from the JSON schema</span>
         </span>
-        <span className={styles.input} />
-        <span className={styles.fieldLabel}>Status</span>
-        <span className={`${styles.input} ${styles.select}`} />
-        <span className={styles.submit} />
+
+        <span className={styles.question}>
+          <span className={styles.qLabel}>
+            1. Flight number <em>*</em>
+          </span>
+          <span className={styles.input}>FL 1042</span>
+        </span>
+
+        <span className={styles.question}>
+          <span className={styles.qLabel}>
+            2. Status <em>*</em>
+          </span>
+          <span className={styles.choices}>
+            <span className={styles.choice}>
+              <span className={`${styles.radio} ${styles.radioOn}`} />
+              Ready
+            </span>
+            <span className={styles.choice}>
+              <span className={styles.radio} />
+              Delayed
+            </span>
+          </span>
+        </span>
+
+        <span className={styles.question}>
+          <span className={styles.qLabel}>3. Notes</span>
+          <span className={`${styles.input} ${styles.textarea}`}>Galley restocked, seats checked</span>
+        </span>
+
+        <span className={styles.submit}>Submit</span>
       </div>
     </div>
   )

@@ -114,11 +114,11 @@
 /* ---------- Form builder ---------- */
 .form {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.05fr) auto minmax(0, 1fr);
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  max-width: 440px;
+  max-width: 560px;
 }
 
 .code {
@@ -128,7 +128,9 @@
   border: 1px solid var(--border);
   background: var(--surface);
   font: inherit;
-  line-height: 1.7;
+  font-size: 0.625rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
   overflow: hidden;
 }
 
@@ -151,49 +153,114 @@
 .arrow {
   color: var(--accent);
   font-size: 1rem;
+  justify-self: center;
 }
 
+/* The generated form, styled like a survey card: colour band, title, numbered questions. */
 .rendered {
   display: grid;
-  gap: 5px;
-  padding: var(--space-3);
+  gap: 9px;
+  padding: 0 var(--space-3) var(--space-3);
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-solid, var(--surface));
   box-shadow: var(--shadow-sm);
   font-family: var(--font-sans);
+  overflow: hidden;
 }
 
-.fieldLabel {
+.formBand {
+  height: 6px;
+  margin: 0 calc(-1 * var(--space-3));
+  background: var(--accent);
+}
+
+.formHead {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.formTitle {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.formSub {
+  font-size: 0.5625rem;
+  color: var(--text-subtle);
+}
+
+.question {
+  display: grid;
+  gap: 4px;
+}
+
+.qLabel {
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.qLabel em {
+  font-style: normal;
+  color: #e5484d;
+}
+
+.input {
+  display: block;
+  padding: 4px 6px;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  font-size: 0.625rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.textarea {
+  min-height: 30px;
+  white-space: normal;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 0.625rem;
   color: var(--text-muted);
 }
 
-.fieldLabel em {
-  font-style: normal;
-  color: var(--accent);
-}
-
-.input {
-  height: 20px;
-  border-radius: 4px;
+.radio {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
   border: 1px solid var(--border-strong);
-  background: var(--bg-elevated);
 }
 
-.select {
-  background:
-    linear-gradient(45deg, transparent 50%, var(--text-subtle) 50%) right 9px center / 4px 4px no-repeat,
-    linear-gradient(-45deg, transparent 50%, var(--text-subtle) 50%) right 5px center / 4px 4px no-repeat,
-    var(--bg-elevated);
+.radioOn {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--surface-solid, var(--bg)), inset 0 0 0 5px var(--accent);
 }
 
 .submit {
-  margin-top: 4px;
-  width: 54%;
-  height: 18px;
-  border-radius: 4px;
+  justify-self: start;
+  padding: 5px 14px;
+  border-radius: 3px;
   background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 0.625rem;
+  font-weight: 600;
 }
 
 /* ---------- Real-time ---------- */
@@ -331,7 +398,7 @@
   container-type: inline-size;
 }
 
-@container (max-width: 400px) {
+@container (max-width: 460px) {
   .form {
     grid-template-columns: 1fr;
     justify-items: stretch;

@@ -1,6 +1,6 @@
 .header {
   max-width: 46rem;
-  margin-bottom: clamp(var(--space-10), 5vw, var(--space-16));
+  margin-bottom: clamp(var(--space-6), 3vw, var(--space-10));
 }
 
 .title {

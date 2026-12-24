@@ -27,6 +27,7 @@ npm run build        # typecheck + production build into dist/
 npm run preview      # serve dist/ at http://localhost:4173/Portfolio.github.io/
 npm run lint         # ESLint
 npm test             # Vitest (unit + component tests)
+npm run test:e2e     # Playwright browser tests (desktop + phone) in the installed Edge
 npm run images       # regenerate optimized images (needs Python + Pillow)
 ```
 

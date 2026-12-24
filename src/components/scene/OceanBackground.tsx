@@ -22,7 +22,27 @@ export function OceanBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const oceanRef = useRef<OceanHandle | null>(null)
   const [ready, setReady] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const theme = useTheme()
+
+  // The CSS fallback's sun/moon disc is fixed like the WebGL one; fade it once the page scrolls so it
+  // never sits behind text (the WebGL scene does the same in its shader).
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      frame = 0
+      setScrolled(window.scrollY > window.innerHeight * 0.15)
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(frame)
+    }
+  }, [])
 
   useEffect(() => {
     oceanRef.current?.setDay(theme === 'light')
@@ -67,7 +87,7 @@ export function OceanBackground() {
 
   return (
     <div className={styles.scene} aria-hidden="true">
-      <div className={styles.fallback} />
+      <div className={styles.fallback} data-scrolled={scrolled || undefined} />
       <canvas ref={canvasRef} className={styles.canvas} data-ready={ready || undefined} />
     </div>
   )
