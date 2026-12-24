@@ -43,6 +43,8 @@
 
     <!-- Icons & manifest -->
     <link rel="icon" href="/Portfolio.github.io/favicon.svg" type="image/svg+xml" />
+    <!-- PNG icon too: Google Search shows a site icon next to results and prefers a 48px-multiple raster. -->
+    <link rel="icon" href="/Portfolio.github.io/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/Portfolio.github.io/apple-touch-icon.png" />
     <link rel="manifest" href="/Portfolio.github.io/site.webmanifest" />
 
@@ -64,16 +66,63 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Ajay R",
-        "jobTitle": "Frontend Developer",
-        "url": "https://ajayhub21.github.io/Portfolio.github.io/",
-        "image": "https://ajayhub21.github.io/Portfolio.github.io/images/portrait-720.webp",
-        "worksFor": { "@type": "Organization", "name": "Tata Consultancy Services" },
-        "address": { "@type": "PostalAddress", "addressLocality": "Chennai", "addressCountry": "IN" },
-        "alumniOf": { "@type": "CollegeOrUniversity", "name": "Panimalar Institute of Technology" },
-        "knowsAbout": ["React.js", "TypeScript", "Micro-frontends", "Redux Toolkit", "SignalR", "Azure Web PubSub", "Playwright"],
-        "sameAs": ["https://www.linkedin.com/in/ajay-r-btech/", "https://github.com/ajayhub21"]
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://ajayhub21.github.io/Portfolio.github.io/#website",
+            "name": "Ajay R",
+            "alternateName": "Ajay R — Frontend Developer",
+            "url": "https://ajayhub21.github.io/Portfolio.github.io/",
+            "inLanguage": "en",
+            "about": {
+              "@id": "https://ajayhub21.github.io/Portfolio.github.io/#person"
+            }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://ajayhub21.github.io/Portfolio.github.io/#profile",
+            "url": "https://ajayhub21.github.io/Portfolio.github.io/",
+            "name": "Ajay R — Frontend Developer (React.js, TypeScript)",
+            "dateModified": "2026-12-24",
+            "mainEntity": {
+              "@id": "https://ajayhub21.github.io/Portfolio.github.io/#person"
+            }
+          },
+          {
+            "@type": "Person",
+            "name": "Ajay R",
+            "jobTitle": "Frontend Developer",
+            "url": "https://ajayhub21.github.io/Portfolio.github.io/",
+            "image": "https://ajayhub21.github.io/Portfolio.github.io/images/portrait-720.webp",
+            "worksFor": {
+              "@type": "Organization",
+              "name": "Tata Consultancy Services"
+            },
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Chennai",
+              "addressCountry": "IN"
+            },
+            "alumniOf": {
+              "@type": "CollegeOrUniversity",
+              "name": "Panimalar Institute of Technology"
+            },
+            "knowsAbout": [
+              "React.js",
+              "TypeScript",
+              "Micro-frontends",
+              "Redux Toolkit",
+              "SignalR",
+              "Azure Web PubSub",
+              "Playwright"
+            ],
+            "sameAs": [
+              "https://www.linkedin.com/in/ajay-r-btech/",
+              "https://github.com/ajayhub21"
+            ],
+            "@id": "https://ajayhub21.github.io/Portfolio.github.io/#person"
+          }
+        ]
       }
     </script>
     <script type="module" crossorigin src="/Portfolio.github.io/assets/index-D8-ttxM8.js"></script>
