@@ -26,29 +26,6 @@
   font-size: var(--text-sm);
 }
 
-.current {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: var(--space-3);
-  padding: 3px 9px;
-  border-radius: var(--radius-full);
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: var(--text-sm);
-  letter-spacing: 0.04em;
-}
-
-.current::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
 .card {
   padding: clamp(var(--space-6), 3vw, var(--space-10));
   border: 1px solid var(--border);
@@ -92,8 +69,7 @@
 
 .groupTitle {
   margin-bottom: var(--space-3);
-  font-family: var(--font-display);
-  font-style: italic;
+  font-weight: 600;
   font-size: var(--text-sm);
   font-weight: 400;
   letter-spacing: 0;

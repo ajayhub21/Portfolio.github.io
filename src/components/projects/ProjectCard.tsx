@@ -6,11 +6,9 @@ import styles from './ProjectCard.module.css'
 
 interface ProjectCardProps {
   project: Project
-  index: number
 }
 
-export function ProjectCard({ project, index }: ProjectCardProps) {
-  const number = String(index + 1).padStart(2, '0')
+export function ProjectCard({ project }: ProjectCardProps) {
   const titleId = `project-${project.id}`
 
   return (
@@ -20,10 +18,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
       </div>
 
       <div className={styles.body}>
-        <p className={styles.meta}>
-          <span className={styles.number}>{number}</span>
-          <span>{project.context}</span>
-        </p>
+        <p className={styles.meta}>{project.context}</p>
         <h3 id={titleId} className={styles.title}>
           {project.title}
         </h3>

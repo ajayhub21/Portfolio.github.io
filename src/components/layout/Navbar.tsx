@@ -118,7 +118,7 @@ export function Navbar({ onOpenPalette }: NavbarProps) {
           </div>
           <nav aria-label="Mobile">
             <ul className={styles.sheetLinks}>
-              {navItems.map((item, i) => (
+              {navItems.map((item) => (
                 <li key={item.id}>
                   <a
                     href={`#${item.id}`}
@@ -126,7 +126,6 @@ export function Navbar({ onOpenPalette }: NavbarProps) {
                     aria-current={active === item.id ? 'true' : undefined}
                     onClick={closeMenu}
                   >
-                    <span className={styles.sheetIndex}>{String(i + 1).padStart(2, '0')}</span>
                     {item.label}
                   </a>
                 </li>

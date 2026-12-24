@@ -7,7 +7,7 @@ Live at **https://ajayhub21.github.io/Portfolio.github.io/**.
 
 - React 18 + TypeScript, built with Vite
 - CSS Modules on top of a small token-based design system (`src/styles/tokens.css`)
-- Fraunces (display serif) and Instrument Sans (text), self-hosted through Fontsource
+- Instrument Sans (one variable family for headings and text), self-hosted through Fontsource
 - A hand-written WebGL ocean (`src/scene/`): sun by day, moon and stars by night; scrolling dives the camera under the waves
 - Lenis for smooth wheel scrolling, plus a small scroll-linked parallax helper (`src/lib/motion.ts`)
 - Vitest + Testing Library, ESLint (typescript-eslint, react-hooks)

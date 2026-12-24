@@ -36,7 +36,6 @@ export function Contact() {
       <div className="container">
         <SectionHeader
           id="contact-title"
-          label="Contact"
           title={
             <>
               Let&rsquo;s build something reliable. <span className="muted">My inbox is open.</span>

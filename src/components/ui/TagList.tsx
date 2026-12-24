@@ -6,7 +6,7 @@ interface TagListProps {
   size?: 'sm' | 'md'
 }
 
-/** Technology/skill chips. Brand names are marked translate="no". */
+/** Technology/skill list, dot-separated. Brand names are marked translate="no". */
 export function TagList({ items, label, size = 'sm' }: TagListProps) {
   return (
     <ul className={`${styles.list} ${styles[size]}`} aria-label={label}>

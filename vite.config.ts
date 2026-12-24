@@ -3,7 +3,7 @@ import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
 /** Latin font files the hero renders with; preloading them avoids a reflow when they swap in. */
-const CRITICAL_FONTS = ['fraunces-latin-opsz-normal', 'fraunces-latin-opsz-italic', 'instrument-sans-latin-wght-normal']
+const CRITICAL_FONTS = ['instrument-sans-latin-wght-normal']
 
 function preloadCriticalFonts(): Plugin {
   let base = '/'

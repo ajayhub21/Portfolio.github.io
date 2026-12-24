@@ -9,7 +9,6 @@ export function Projects() {
       <div className="container">
         <SectionHeader
           id="projects-title"
-          label="Selected work"
           title={
             <>
               Featured projects <span className="muted">— the problem, the approach and my part in it.</span>
@@ -19,8 +18,8 @@ export function Projects() {
         />
 
         <div className={styles.grid}>
-          {projects.map((project, i) => (
-            <ProjectCard key={project.id} project={project} index={i} />
+          {projects.map((project) => (
+            <ProjectCard key={project.id} project={project} />
           ))}
         </div>
 

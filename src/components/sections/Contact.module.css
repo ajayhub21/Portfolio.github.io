@@ -25,8 +25,7 @@
 }
 
 .emailLabel {
-  font-family: var(--font-display);
-  font-style: italic;
+  font-weight: 600;
   font-size: var(--text-sm);
   letter-spacing: 0;
   color: var(--text-subtle);

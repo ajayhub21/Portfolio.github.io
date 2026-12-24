@@ -15,8 +15,7 @@
 
 .archiveTitle {
   margin-bottom: var(--space-4);
-  font-family: var(--font-display);
-  font-style: italic;
+  font-weight: 600;
   font-size: var(--text-sm);
   font-weight: 400;
   letter-spacing: 0;

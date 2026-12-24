@@ -10,7 +10,6 @@ export function Experience() {
       <div className="container">
         <SectionHeader
           id="experience-title"
-          label="Experience"
           title={
             <>
               Four years of enterprise frontend <span className="muted">at Tata Consultancy Services.</span>
@@ -25,7 +24,6 @@ export function Experience() {
                 <time dateTime={currentRole.start}>Jul 2022</time> – Present
               </p>
               <p className={styles.location}>{currentRole.location}</p>
-              <span className={styles.current}>Current role</span>
             </div>
 
             <article className={styles.card} data-reveal>

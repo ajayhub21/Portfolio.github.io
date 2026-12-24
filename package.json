@@ -14,7 +14,6 @@
     "images": "python scripts/optimize-images.py"
   },
   "dependencies": {
-    "@fontsource-variable/fraunces": "^5.3.1",
     "@fontsource-variable/instrument-sans": "^5.3.1",
     "lenis": "^1.3.30",
     "react": "^18.3.1",

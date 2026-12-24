@@ -17,9 +17,6 @@ export function Hero() {
       <div className={`container ${styles.inner}`} data-parallax="0.3" data-parallax-fade>
         <div className={styles.content}>
           <p className={styles.status}>
-            <svg className={styles.wave} viewBox="0 0 28 8" aria-hidden="true">
-              <path d="M1 5.5c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3" />
-            </svg>
             <span>
               {profile.role} at{' '}
               <span translate="no" className={styles.companyFull}>
@@ -40,7 +37,6 @@ export function Hero() {
           <div className={styles.ctas}>
             <Button href="#projects" size="lg">
               View Projects
-              <Icon name="arrowRight" size={18} />
             </Button>
             <Button href={profile.resumeUrl} download={profile.resumeFileName} variant="secondary" size="lg">
               <Icon name="download" size={18} />

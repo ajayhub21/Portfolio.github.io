@@ -10,7 +10,6 @@ export function Skills() {
       <div className="container">
         <SectionHeader
           id="skills-title"
-          label="Skills"
           title={
             <>
               The toolkit <span className="muted">I use to ship and maintain production frontends.</span>

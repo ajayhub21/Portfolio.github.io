@@ -37,7 +37,6 @@ export function About() {
       <div className="container">
         <SectionHeader
           id="about-title"
-          label="About"
           title={
             <>
               Frontend engineering for products{' '}
@@ -89,9 +88,6 @@ export function About() {
           <ul className={styles.focus} aria-label="Focus areas">
             {focusAreas.map((area, i) => (
               <li key={area.title} className={styles.focusItem} data-reveal style={revealDelay(i % 2)}>
-                <span className={styles.focusIndex} aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
                 <h3 className={styles.focusTitle}>{area.title}</h3>
                 <p className={styles.focusBody}>{area.body}</p>
               </li>
