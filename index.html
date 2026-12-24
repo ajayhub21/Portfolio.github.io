@@ -59,6 +59,9 @@
           var d = document.documentElement
           d.setAttribute('data-theme', t)
           d.style.colorScheme = t
+          // Arm scroll reveals before first paint, so the hero headline starts hidden and fades in
+          // word by word instead of flashing visible first. (CSS only hides with motion allowed.)
+          if ('IntersectionObserver' in window) d.classList.add('reveal-ready')
           document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'light' ? '#eef6f9' : '#040a14')
         } catch (e) {}
       })()
@@ -126,8 +129,8 @@
         ]
       }
     </script>
-    <script type="module" crossorigin src="/Portfolio.github.io/assets/index-D8-ttxM8.js"></script>
-    <link rel="stylesheet" crossorigin href="/Portfolio.github.io/assets/index-CMa9hktP.css">
+    <script type="module" crossorigin src="/Portfolio.github.io/assets/index-CcaPBl04.js"></script>
+    <link rel="stylesheet" crossorigin href="/Portfolio.github.io/assets/index-C1i7Tdvs.css">
     <link rel="preload" as="font" type="font/woff2" href="/Portfolio.github.io/assets/instrument-sans-latin-wght-normal-BbzFLZTg.woff2" crossorigin="">
   </head>
 
