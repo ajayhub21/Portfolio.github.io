@@ -206,6 +206,86 @@ kbd {
     opacity: 1;
     transform: none;
   }
+
+  /* Word-by-word headings: quick, light stagger out; slower, wider stagger in. */
+  .reveal-ready [data-split] .tw {
+    display: inline-block;
+    opacity: 0;
+    transform: translate3d(0, 0.45em, 0);
+    filter: blur(4px);
+    transition:
+      opacity 600ms ease-in-out,
+      transform 600ms ease-in-out,
+      filter 600ms ease-in-out;
+    transition-delay: calc(var(--i, 0) * 22ms);
+  }
+
+  .reveal-ready [data-split][data-inview] .tw {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition-duration: 800ms;
+    transition-delay: calc(var(--i, 0) * 55ms);
+  }
+
+  /* The hero headline plays once on page load from CSS alone, so it doesn't wait for the app's
+     JavaScript; scrolling away fades the whole hero (data-parallax-fade). */
+  .reveal-ready [data-split-load] .tw {
+    display: inline-block;
+    animation: word-in 800ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 55ms + 120ms);
+  }
+
+  /* Supporting text (a section lead) follows once the heading's last word has started. */
+  .reveal-ready [data-split] [data-split-after] {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    transition:
+      opacity 450ms var(--ease-out),
+      transform 450ms var(--ease-out);
+  }
+
+  .reveal-ready [data-split][data-inview] [data-split-after] {
+    opacity: 1;
+    transform: none;
+    transition-duration: 800ms;
+    transition-delay: calc(var(--words, 0) * 55ms + 120ms);
+  }
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.45em, 0);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes word-in-sharp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.45em, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Blur on every word costs too much on phones with the WebGL sea behind; keep fade + rise only. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 640px) {
+  .reveal-ready [data-split] .tw {
+    filter: none;
+  }
+
+  .reveal-ready [data-split-load] .tw {
+    animation-name: word-in-sharp;
+  }
 }
 
 /* -------------------------------------------------------------------------- */

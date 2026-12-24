@@ -1,32 +1,44 @@
 import { useEffect } from 'react'
 
 /**
- * One shared IntersectionObserver for every `[data-reveal]` element on the page.
- * Elements stay fully visible if JS or IntersectionObserver is unavailable, and the
- * CSS only hides them when the user has not asked for reduced motion.
+ * Scroll reveals, as progressive enhancement:
+ * - `[data-reveal]` blocks fade up once, the first time they enter the viewport.
+ * - `[data-split]` headings toggle `data-inview` both ways, so their words fade in one by one on the
+ *   way in and fade out again on the way out.
+ * Elements stay fully visible if JS or IntersectionObserver is unavailable, and the CSS only hides
+ * them when the user has not asked for reduced motion.
  */
 export function useReveal(): void {
   useEffect(() => {
     const root = document.documentElement
     if (!('IntersectionObserver' in window)) return
 
-    const observer = new IntersectionObserver(
+    const once = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
             entry.target.setAttribute('data-revealed', '')
-            observer.unobserve(entry.target)
+            once.unobserve(entry.target)
           }
         }
       },
       { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
     )
 
-    document.querySelectorAll('[data-reveal]').forEach((el) => observer.observe(el))
+    const both = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) entry.target.toggleAttribute('data-inview', entry.isIntersecting)
+      },
+      { rootMargin: '-8% 0px -8% 0px', threshold: 0.25 },
+    )
+
+    document.querySelectorAll('[data-reveal]').forEach((el) => once.observe(el))
+    document.querySelectorAll('[data-split]').forEach((el) => both.observe(el))
     root.classList.add('reveal-ready')
 
     return () => {
-      observer.disconnect()
+      once.disconnect()
+      both.disconnect()
       root.classList.remove('reveal-ready')
     }
   }, [])

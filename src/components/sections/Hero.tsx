@@ -1,6 +1,7 @@
 import { profile, professionalSocials } from '../../data/profile'
 import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
+import { SplitText } from '../ui/SplitText'
 import styles from './Hero.module.css'
 
 const facts = [
@@ -28,8 +29,11 @@ export function Hero() {
             </span>
           </p>
 
-          <h1 id="hero-title" className={styles.title}>
-            Hi, I&rsquo;m Ajay. <span className={styles.titleMuted}>I build React and TypeScript apps for enterprise teams.</span>
+          <h1 id="hero-title" className={styles.title} data-split-load>
+            <SplitText>
+              Hi, I&rsquo;m Ajay.{' '}
+              <span className={styles.titleMuted}>I build React and TypeScript apps for enterprise teams.</span>
+            </SplitText>
           </h1>
 
           <p className={styles.intro}>{profile.intro}</p>

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { lifePhotos } from '../../data/life'
 import { socials } from '../../data/profile'
 import { Icon } from '../ui/Icon'
+import { SplitText } from '../ui/SplitText'
 import styles from './OffTheClock.module.css'
 
 const instagram = socials.find((s) => s.id === 'instagram')
@@ -32,11 +33,13 @@ export function OffTheClock() {
   return (
     <section ref={sectionRef} className={`section ${styles.section}`} aria-labelledby="life-title">
       <div className={`container ${styles.header}`}>
-        <div>
+        <div data-split style={{ '--words': 3 } as CSSProperties}>
           <h2 id="life-title" className={styles.title}>
-            Off the clock
+            <SplitText>Off the clock</SplitText>
           </h2>
-          <p className={styles.lead}>Cricket, badminton, road trips and the occasional trophy.</p>
+          <p className={styles.lead} data-split-after>
+            Cricket, badminton, road trips and the occasional trophy.
+          </p>
         </div>
         {instagram && (
           <a href={instagram.href} target="_blank" rel="noopener noreferrer" className={styles.more}>
