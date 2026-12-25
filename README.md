@@ -29,6 +29,7 @@ npm run lint         # ESLint
 npm test             # Vitest (unit + component tests)
 npm run test:e2e     # Playwright browser tests (desktop + phone) in the installed Edge
 npm run images       # regenerate optimized images (needs Python + Pillow)
+node scripts/social-image.mjs   # link preview picture, taken from the running preview
 ```
 
 ## Project structure
@@ -49,7 +50,7 @@ src/
   lib/                    theme store, smooth scroll, assistant matcher, asset paths
   scene/voyage/           route, islands, water, sky, and the camera that ties them together
   styles/                 tokens.css (design tokens), base.css (reset, layout, a11y helpers)
-public/                   resume PDF, optimized WebP images, icons, OG image, robots/sitemap
+public/                   resume PDF, optimized WebP images, icons, link preview picture, robots/sitemap
 design/source-images/     original photos (not deployed); input for `npm run images`
 scripts/optimize-images.py
 scripts/build-avatar.py   prepares ajay.png for the live portrait in the chat

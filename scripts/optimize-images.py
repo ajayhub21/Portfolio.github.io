@@ -13,7 +13,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "design" / "source-images"
@@ -22,7 +22,6 @@ IMG = OUT / "images"
 
 BG = (4, 10, 20)
 TEXT = (230, 238, 248)
-MUTED = (166, 181, 202)
 ACCENT = (95, 224, 207)
 
 
@@ -87,37 +86,6 @@ def life() -> None:
         save_webp(im, IMG / "life" / f"{slug}.webp", 74)
 
 
-def og_card() -> None:
-    w, h = 1200, 630
-    card = Image.new("RGB", (w, h), BG)
-
-    glow = Image.new("RGB", (w, h), BG)
-    ImageDraw.Draw(glow).ellipse((760, -260, 1460, 440), fill=(70, 32, 18))
-    card = Image.blend(card, glow.filter(ImageFilter.GaussianBlur(160)), 1.0)
-
-    draw = ImageDraw.Draw(card)
-    for x in range(0, w, 48):
-        draw.line([(x, 0), (x, h)], fill=(18, 18, 20))
-    for y in range(0, h, 48):
-        draw.line([(0, y), (w, y)], fill=(18, 18, 20))
-
-    head = load("ajay2.png").resize((540, 540), Image.LANCZOS)
-    card.paste(head, (680, 110), head)
-
-    draw.rounded_rectangle((72, 72, 112, 112), radius=8, fill=ACCENT)
-    draw.text((84, 74), "A", font=font(30, True), fill=BG)
-    draw.text((128, 78), "Ajay R", font=font(28, True), fill=TEXT)
-
-    draw.text((72, 230), "Frontend Developer", font=font(68, True), fill=TEXT)
-    draw.text((72, 316), "React.js · TypeScript · Micro-frontends", font=font(34), fill=MUTED)
-    draw.text((72, 520), "4+ years  ·  Chennai, India", font=font(26), fill=MUTED)
-    draw.rectangle((72, 410, 168, 414), fill=ACCENT)
-
-    path = OUT / "og-image.png"
-    card.save(path, "PNG", optimize=True)
-    print(f"  {path.relative_to(ROOT)}  {path.stat().st_size // 1024} KB")
-
-
 def icons() -> None:
     for size, name in ((180, "apple-touch-icon.png"), (192, "icon-192.png"), (512, "icon-512.png")):
         im = Image.new("RGB", (size, size), BG)
@@ -135,5 +103,4 @@ def icons() -> None:
 if __name__ == "__main__":
     portrait()
     life()
-    og_card()
     icons()
