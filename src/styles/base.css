@@ -22,7 +22,6 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: calc(var(--nav-height) + var(--space-4));
   background: var(--bg);
   transition: background-color var(--duration-slow) var(--ease-out);
 }
@@ -148,19 +147,9 @@ kbd {
   padding-inline: max(var(--gutter), env(safe-area-inset-left));
 }
 
-.section {
-  position: relative;
-  padding-block: var(--section-y);
-  /* Skip layout/paint of off-screen sections until they approach the viewport. */
-  content-visibility: auto;
-  contain-intrinsic-size: auto 1000px;
+.muted {
+  color: var(--text-muted);
 }
-
-/* Set before jumping to a section, so the jump uses real heights rather than the estimate above. */
-[data-measured] .section {
-  content-visibility: visible;
-}
-
 
 .visually-hidden {
   position: absolute !important;
@@ -253,7 +242,7 @@ kbd {
   }
 
   /* The hero headline plays once on page load from CSS alone, so it doesn't wait for the app's
-     JavaScript; scrolling away fades the whole hero (data-parallax-fade). */
+     JavaScript; it stays, so its words are never missing when a visitor scrolls back. */
   .reveal-ready [data-split-load] .tw {
     display: inline-block;
     animation: word-in 800ms var(--ease-out) both;

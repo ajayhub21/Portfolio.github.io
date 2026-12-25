@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { AssistantLauncher } from './components/assistant/AssistantLauncher'
 import { Footer } from './components/layout/Footer'
 import { Navbar } from './components/layout/Navbar'
-import { OceanBackground } from './components/scene/OceanBackground'
 import { CommandPalette } from './components/palette/CommandPalette'
 import { About } from './components/sections/About'
 import { Contact } from './components/sections/Contact'
@@ -12,6 +11,7 @@ import { Hero } from './components/sections/Hero'
 import { OffTheClock } from './components/sections/OffTheClock'
 import { Projects } from './components/sections/Projects'
 import { Skills } from './components/sections/Skills'
+import { VoyageBackground } from './components/voyage/VoyageBackground'
 import { useReveal } from './hooks/useReveal'
 import { initMotion } from './lib/motion'
 
@@ -41,7 +41,7 @@ export default function App() {
         Skip to content
       </a>
       <div id="top" />
-      <OceanBackground />
+      <VoyageBackground />
       <Navbar onOpenPalette={openPalette} />
       <main id="main" tabIndex={-1}>
         <Hero />

@@ -5,6 +5,9 @@ export interface SkillGroup {
   skills: string[]
 }
 
+/** The ones to remember. */
+export const topSkills = ['React.js', 'TypeScript', 'Redux Toolkit', 'RTK Query', 'Tailwind CSS', 'Micro-frontends', 'SignalR', 'Playwright', 'Jest', 'Azure']
+
 export const skillGroups: SkillGroup[] = [
   {
     id: 'frontend',

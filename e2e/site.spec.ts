@@ -22,10 +22,10 @@ test.beforeEach(async ({ page }) => {
 
 test('hero shows the headline and main actions', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Hi, I’m Ajay. I build React and TypeScript apps for enterprise teams.',
+    'Hi, I’m Ajay. I build React apps.',
   )
   await expect(page.getByRole('link', { name: 'View Projects' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Download Resume' })).toHaveAttribute('href', /\.pdf$/)
+  await expect(page.getByRole('main').getByRole('link', { name: 'Resume' }).first()).toHaveAttribute('href', /\.pdf$/)
 })
 
 test('every image on the page loads, including the sideways photo strip', async ({ page }) => {
@@ -132,7 +132,7 @@ test('a menu link lands on its section', async ({ page, isMobile }) => {
   if (isMobile) await page.getByRole('button', { name: 'Open menu' }).click()
   await page.getByRole('link', { name: 'Skills', exact: true }).first().click()
   await expect
-    .poll(() => page.evaluate(() => Math.abs((document.getElementById('skills')?.getBoundingClientRect().top ?? 1e4) - 80)), {
+    .poll(() => page.evaluate(() => Math.abs((document.getElementById('skills')?.getBoundingClientRect().top ?? 1e4))), {
       timeout: 10_000,
     })
     .toBeLessThan(40)
@@ -156,4 +156,30 @@ test('no console errors while scrolling the whole page', async ({ page }) => {
     await page.waitForTimeout(150)
   }
   expect(errors).toEqual([])
+})
+
+test('a project opens its full story and gives focus back', async ({ page }) => {
+  const open = page.getByRole('button', { name: 'How it works: Airline Ground Operations Platform' })
+  await open.click()
+  const panel = page.getByRole('dialog', { name: 'Airline Ground Operations Platform' })
+  await expect(panel.getByText('Problem')).toBeVisible()
+  await expect(panel.getByText('My part')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeHidden()
+  await expect(open).toBeFocused()
+})
+
+test('the page never scrolls sideways', async ({ page }) => {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+})
+
+test('with reduced motion every stop still shows its words and its island', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  await expect(page.locator('canvas[data-engine][data-ready]')).toBeAttached({ timeout: 30_000 })
+  for (const step of await page.locator('[data-stop]').all()) {
+    await step.evaluate((el) => el.scrollIntoView())
+    await expect(step.getByRole('heading').first()).toBeInViewport()
+    await expect(step.locator('[data-fade]')).toHaveCSS('opacity', '1')
+  }
 })

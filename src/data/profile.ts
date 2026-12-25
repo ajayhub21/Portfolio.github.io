@@ -19,7 +19,6 @@ export const profile = {
     small: asset('images/portrait-400.webp'),
     large: asset('images/portrait-720.webp'),
   },
-  headline: 'Hi, I’m Ajay. I build React and TypeScript apps for enterprise teams.',
   intro:
     "For the last four years I’ve built enterprise web apps for airline ground operations, from shared component libraries to real-time updates and micro-frontends.",
 } as const

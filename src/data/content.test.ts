@@ -31,6 +31,10 @@ describe('portfolio content', () => {
     }
   })
 
+  it('keeps each project’s one-liner short', () => {
+    for (const project of projects) expect(project.tagline.split(' ').length, project.id).toBeLessThanOrEqual(8)
+  })
+
   it('uses unique section ids', () => {
     const ids = navItems.map((n) => n.id)
     expect(new Set(ids).size).toBe(ids.length)

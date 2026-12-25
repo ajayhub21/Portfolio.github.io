@@ -9,7 +9,7 @@ const BASE = 'http://localhost:4180/Portfolio.github.io/'
 export default defineConfig({
   testDir: 'e2e',
   timeout: 90_000,
-  // The WebGL ocean is heavy; a few browsers at a time keeps runs reliable.
+  // The 3D sea is heavy; a few browsers at a time keeps runs reliable.
   workers: 2,
   fullyParallel: true,
   reporter: [['list']],

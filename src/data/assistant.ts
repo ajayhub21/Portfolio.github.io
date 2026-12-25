@@ -450,9 +450,9 @@ export const assistantTopics: AssistantTopic[] = [
   },
   {
     id: 'site',
-    keywords: ['this site', 'this website', 'this portfolio', 'portfolio', 'website', 'build this', 'made this', 'webgl', 'ocean', '3d', 'how did you build this site', 'animation'],
+    keywords: ['this site', 'this website', 'this portfolio', 'portfolio', 'website', 'build this', 'made this', 'webgl', 'ocean', 'sea', 'boat', 'island', 'three.js', '3d', 'how did you build this site', 'animation'],
     response:
-      'React and TypeScript, with an ocean I draw live in **WebGL**: sun in light mode, moon in dark. Try the theme button at the top! It deploys with GitHub Actions, and the code is public. I’m a photo that moves with a little WebGL too.',
+      'React and TypeScript, with a 3D sea in **Three.js**: every island, the boat and the water are built in code. Try the theme button at the top to sail at night! It deploys with GitHub Actions, and the code is public. I’m a photo that moves with a little WebGL too.',
     mood: 'smile',
     actions: [{ label: 'View the code', href: 'https://github.com/ajayhub21/Portfolio.github.io', kind: 'external' }],
     next: ['How do you handle performance?', 'What is your tech stack?'],

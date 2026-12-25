@@ -1,80 +1,60 @@
 import { currentRole, earlierRoles } from '../../data/experience'
-import { revealDelay } from '../../lib/style'
-import { SectionHeader } from '../ui/SectionHeader'
 import { TagList } from '../ui/TagList'
-import styles from './Experience.module.css'
+import { Details } from '../voyage/Details'
+import { Step } from '../voyage/Step'
+import styles from './sections.module.css'
+
+const highlights = [
+  { value: '3 → 1', label: 'legacy apps merged' },
+  { value: '15+', label: 'shared components' },
+  { value: 'Live', label: 'real-time updates' },
+]
 
 export function Experience() {
   return (
-    <section id="experience" className="section" aria-labelledby="experience-title">
-      <div className="container">
-        <SectionHeader
-          id="experience-title"
-          title={
-            <>
-              Four years of enterprise frontend <span className="muted">at Tata Consultancy Services.</span>
-            </>
-          }
-        />
-
-        <ol className={styles.timeline}>
-          <li className={styles.entry}>
-            <div className={styles.meta} data-reveal>
-              <p className={styles.period}>
-                <time dateTime={currentRole.start}>Jul 2022</time> – Present
-              </p>
-              <p className={styles.location}>{currentRole.location}</p>
-            </div>
-
-            <article className={styles.card} data-reveal>
-              <header className={styles.cardHeader}>
-                <h3 className={styles.role}>{currentRole.role}</h3>
-                <p className={styles.company} translate="no">
-                  {currentRole.company}
-                </p>
-              </header>
-              <p className={styles.summary}>{currentRole.summary}</p>
-
-              <div className={styles.groups}>
-                {currentRole.groups?.map((group, i) => (
-                  <div key={group.title} className={styles.group} data-reveal style={revealDelay(i)}>
-                    <h4 className={styles.groupTitle}>{group.title}</h4>
-                    <ul className={styles.items}>
-                      {group.items.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
+    <Step stop="experience" id="experience" labelledBy="experience-title">
+      <h2 id="experience-title" className={styles.title}>
+        Software for airline ground teams.
+      </h2>
+      <p className={styles.line}>
+        <span translate="no">{currentRole.company}</span>, 2022 to today
+      </p>
+      <dl className={styles.numbers}>
+        {highlights.map(({ value, label }) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <Details label="My work history" title="Work history">
+        <section className={styles.role}>
+          <h3>{currentRole.role}</h3>
+          <p className={styles.meta}>
+            <span translate="no">{currentRole.company}</span>, {currentRole.period}
+          </p>
+          {currentRole.groups?.map((group) => (
+            <div key={group.title}>
+              <h4>{group.title}</h4>
+              <ul className={styles.points}>
+                {group.items.map((item) => (
+                  <li key={item}>{item}</li>
                 ))}
-              </div>
-
-              {currentRole.stack && (
-                <div className={styles.stack}>
-                  <TagList items={currentRole.stack} label="Technologies used at TCS" />
-                </div>
-              )}
-            </article>
-          </li>
-
-          {earlierRoles.map((role) => (
-            <li key={role.id} className={`${styles.entry} ${styles.earlier}`}>
-              <div className={styles.meta} data-reveal>
-                <p className={styles.period}>
-                  <time dateTime={role.start}>{role.period.split(' – ')[0]}</time> –{' '}
-                  <time dateTime={role.end}>{role.period.split(' – ')[1]}</time>
-                </p>
-                <p className={styles.location}>{role.location}</p>
-              </div>
-              <article className={styles.compact} data-reveal>
-                <h3 className={styles.compactRole}>
-                  {role.role} <span className={styles.compactCompany}>· {role.company}</span>
-                </h3>
-                <p className={styles.compactSummary}>{role.summary}</p>
-              </article>
-            </li>
+              </ul>
+            </div>
           ))}
-        </ol>
-      </div>
-    </section>
+          <TagList items={currentRole.stack ?? []} label="Technologies used at TCS" />
+        </section>
+        {earlierRoles.map((role) => (
+          <section key={role.id} className={styles.role}>
+            <h3>{role.role}</h3>
+            <p className={styles.meta}>
+              <span translate="no">{role.company}</span>, {role.period}
+            </p>
+            <p>{role.summary}</p>
+          </section>
+        ))}
+      </Details>
+    </Step>
   )
 }

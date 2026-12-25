@@ -604,3 +604,10 @@
   color: var(--text-subtle);
   cursor: default;
 }
+
+/* Phones held sideways have no room for the speech bubble beside the page's words. */
+@media (max-height: 520px) and (min-aspect-ratio: 19/20) {
+  .bubble {
+    display: none;
+  }
+}

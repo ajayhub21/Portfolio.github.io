@@ -1,0 +1,108 @@
+.step {
+  position: relative;
+  /* Keeps the soft patch behind the words from widening the page; unlike hidden, clip leaves sticky working. */
+  overflow-x: clip;
+  /* The extra height is how long the words hold still. */
+  min-height: 165vh;
+  min-height: 165svh;
+}
+
+.step[data-stop='top'] {
+  min-height: 135svh;
+}
+
+.step[data-stop='top'] .words {
+  width: min(33rem, 46vw);
+}
+
+.step[data-stop='contact'] {
+  min-height: 100svh;
+}
+
+.hold {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2 + 80px);
+  min-height: 100vh;
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: calc(var(--nav-height) + var(--space-6)) var(--gutter) var(--space-10);
+}
+
+.step[data-words='right'] .hold {
+  justify-content: flex-end;
+}
+
+.step[data-words='right'] .words {
+  width: min(26rem, 34vw);
+}
+
+.words {
+  position: relative;
+  width: min(27rem, 40vw);
+}
+
+/* A soft patch of the page colour keeps words readable over the moving sea, without a box. */
+.words::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -7rem -8rem;
+  background: radial-gradient(closest-side, var(--bg) 0%, color-mix(in srgb, var(--bg) 86%, transparent) 42%, transparent 100%);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* Phones and tablets held upright: the island above, the words below it. */
+@media (max-aspect-ratio: 19/20) {
+  .hold {
+    align-items: flex-end;
+    padding-bottom: var(--space-12, 3rem);
+  }
+
+  .step[data-words] .hold {
+    justify-content: flex-start;
+  }
+
+  .step[data-words] .words {
+    width: min(100%, 32rem);
+  }
+
+  .words::before {
+    inset: -5rem auto -14rem calc(var(--gutter) * -1);
+    width: 100vw;
+    background: linear-gradient(to top, var(--bg) 62%, transparent);
+    opacity: 0.9;
+  }
+}
+
+@media (max-aspect-ratio: 19/20) {
+  .step[data-stop='contact'] .hold {
+    padding-bottom: 9.5rem;
+  }
+}
+
+/* On phones the chat button and its speech bubble need the bottom of the screen. */
+@media (max-aspect-ratio: 19/20) and (max-width: 640px) {
+  .hold {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 9.5rem);
+  }
+}
+
+/* Phones held sideways: little height, so less air, and room on the right for the chat button. */
+@media (max-height: 520px) and (min-aspect-ratio: 19/20) {
+  .hold {
+    padding-block: calc(var(--nav-height) + var(--space-2)) var(--space-3);
+  }
+
+  .step[data-words='right'] .hold {
+    padding-right: 7rem;
+  }
+
+  .step[data-words] .words {
+    width: min(22rem, 42vw);
+  }
+}

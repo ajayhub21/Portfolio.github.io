@@ -9,6 +9,8 @@ export interface ProjectLink {
 export interface Project {
   id: string
   title: string
+  /** The whole project in one short line. */
+  tagline: string
   context: string
   problem: string
   solution: string
@@ -25,6 +27,7 @@ export const projects: Project[] = [
   {
     id: 'ground-ops',
     title: 'Airline Ground Operations Platform',
+    tagline: 'Three separate apps became one.',
     context: 'Enterprise · TCS',
     problem:
       'Ground operations teams were working across three separate legacy applications, each with its own UI patterns and duplicated business logic.',
@@ -45,6 +48,7 @@ export const projects: Project[] = [
   {
     id: 'form-builder',
     title: 'JSON-driven Form Builder',
+    tagline: 'New forms without writing code.',
     context: 'Enterprise · TCS',
     problem:
       'Every new operational checklist meant hand-building another form, with validation rules scattered across components.',
@@ -62,6 +66,7 @@ export const projects: Project[] = [
   {
     id: 'realtime',
     title: 'Real-time Sync Framework',
+    tagline: 'Live updates that survive a lost connection.',
     context: 'Enterprise · TCS',
     problem:
       'Operations screens needed live updates, but each feature wired its own connection logic and lost subscriptions after network drops.',
@@ -79,6 +84,7 @@ export const projects: Project[] = [
   {
     id: 'ocr-uld',
     title: 'OCR ULD Number Detection',
+    tagline: 'Reads cargo container numbers from photos.',
     context: 'Personal project',
     problem:
       'Reading unit load device (ULD) container numbers from photos by hand is slow and error-prone.',
@@ -92,12 +98,13 @@ export const projects: Project[] = [
   {
     id: 'portfolio',
     title: 'This Portfolio',
+    tagline: 'The sea you’re sailing right now.',
     context: 'Open source',
     problem: 'My previous portfolio leaned on several animation and state libraries, which made a single page heavy and hard to maintain.',
     solution:
-      'A React + TypeScript site with a hand-written WebGL ocean (sun by day, moon by night), smooth scrolling with parallax, a token-based design system and a command palette.',
+      'A React + TypeScript site told as a 3D sea voyage. Every island, the boat and the water are built in code with Three.js, and the scene follows your scrolling.',
     contribution: ['Designed and engineered end to end; deployed with GitHub Actions to GitHub Pages.'],
-    stack: ['React.js', 'TypeScript', 'WebGL', 'GLSL', 'Vite', 'GitHub Actions'],
+    stack: ['React.js', 'TypeScript', 'Three.js', 'GLSL', 'Vite', 'GitHub Actions'],
     visual: 'portfolio',
     links: [
       { label: 'Live site', href: 'https://ajayhub21.github.io/Portfolio.github.io/', kind: 'live' },

@@ -1,32 +1,34 @@
-import { skillGroups } from '../../data/skills'
-import { revealDelay } from '../../lib/style'
-import { SectionHeader } from '../ui/SectionHeader'
+import { skillGroups, topSkills } from '../../data/skills'
 import { TagList } from '../ui/TagList'
-import styles from './Skills.module.css'
+import { Details } from '../voyage/Details'
+import { Step } from '../voyage/Step'
+import styles from './sections.module.css'
 
 export function Skills() {
   return (
-    <section id="skills" className="section" aria-labelledby="skills-title">
-      <div className="container">
-        <SectionHeader
-          id="skills-title"
-          title={
-            <>
-              The toolkit <span className="muted">I use to ship and maintain production frontends.</span>
-            </>
-          }
-        />
-
-        <ul className={styles.grid}>
-          {skillGroups.map((group, i) => (
-            <li key={group.id} className={`${styles.group} ${styles[group.id] ?? ''}`} data-reveal style={revealDelay(i % 3)}>
-              <h3 className={styles.title}>{group.title}</h3>
-              <p className={styles.description}>{group.description}</p>
-              <TagList items={group.skills} label={`${group.title} skills`} size="md" />
-            </li>
+    <Step stop="skills" id="skills" labelledBy="skills-title">
+      <h2 id="skills-title" className={styles.title}>
+        What lifts my work.
+      </h2>
+      <ul className={styles.skills} aria-label="Main skills">
+        {topSkills.map((skill) => (
+          <li key={skill} translate="no">
+            {skill}
+          </li>
+        ))}
+      </ul>
+      <Details label="All my skills" title="All my skills">
+        <dl className={styles.story}>
+          {skillGroups.map((group) => (
+            <div key={group.id}>
+              <dt>{group.title}</dt>
+              <dd>
+                <TagList items={group.skills} label={`${group.title} skills`} />
+              </dd>
+            </div>
           ))}
-        </ul>
-      </div>
-    </section>
+        </dl>
+      </Details>
+    </Step>
   )
 }
