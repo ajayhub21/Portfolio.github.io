@@ -249,7 +249,6 @@ export default function AssistantPanel({ open, onClose, request }: AssistantPane
           <p className={styles.caption} key={caption}>
             {caption}
           </p>
-          <p className={styles.role}>{assistantProfile.role}</p>
         </div>
         <div className={styles.headerButtons}>
           <button

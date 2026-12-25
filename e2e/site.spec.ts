@@ -183,3 +183,43 @@ test('with reduced motion every stop still shows its words and its island', asyn
     await expect(step.locator('[data-fade]')).toHaveCSS('opacity', '1')
   }
 })
+
+test('if the chat cannot load, the page stays and says so', async ({ page }) => {
+  await page.route('**/assets/AssistantPanel-*.js', (route) => route.abort())
+  const ask = page.getByRole('button', { name: /^Ask me/ })
+  await page.evaluate(() => document.getElementById('about')?.scrollIntoView())
+  await ask.click()
+  await expect(page.getByText('The chat didn’t load.')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toBeAttached()
+
+  await page.unroute('**/assets/AssistantPanel-*.js')
+  await ask.click()
+  await expect(page.getByRole('dialog', { name: 'Ajay' })).toBeVisible()
+})
+
+test('a page left open during an update refreshes itself and opens the chat', async ({ page, baseURL }) => {
+  // The old chat file is gone, and the site now serves a page with different scripts.
+  let refreshed = false
+  await page.route('**/assets/AssistantPanel-*.js', (route) => (refreshed ? route.continue() : route.fulfill({ status: 404 })))
+  await page.route(baseURL!, async (route) => {
+    if (route.request().resourceType() !== 'fetch') return route.continue()
+    refreshed = true
+    await route.fulfill({ contentType: 'text/html', body: '<script type="module" src="/new.js"></script>' })
+  })
+  await page.evaluate(() => document.getElementById('about')?.scrollIntoView())
+  await page.getByRole('button', { name: /^Ask me/ }).click()
+  await expect(page.getByRole('dialog', { name: 'Ajay' })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('heading', { level: 1 })).toBeAttached()
+})
+
+test('a click on the sea throws a stone, a click on words does not', async ({ page }) => {
+  const sea = page.locator('canvas[data-engine][data-ready]')
+  await expect(sea).toBeAttached({ timeout: 30_000 })
+  await page.evaluate(() => document.getElementById('about')?.scrollIntoView())
+  await page.waitForTimeout(2500)
+  await page.getByRole('heading', { name: 'I make complex work feel simple.' }).click()
+  await expect(sea).not.toHaveAttribute('data-stones')
+  const { width, height } = page.viewportSize()!
+  await page.mouse.click(width * 0.5, height * (width > height ? 0.8 : 0.52))
+  await expect(sea).toHaveAttribute('data-stones', '1')
+})

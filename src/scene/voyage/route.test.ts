@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { projects } from '../../data/projects'
 import { stops } from '../../data/voyage'
 import { framing } from './islands'
+import { Vector3 } from 'three'
+import { skips } from './stones'
 import { layOut, routeThrough, voyageAt } from './route'
 
 const steps = [
@@ -49,5 +51,20 @@ describe('the route', () => {
   it('has an island for every project', () => {
     const ids = stops.map((stop) => stop.id)
     for (const project of projects) expect(ids).toContain(project.id)
+  })
+})
+
+describe('a stone thrown into the sea', () => {
+  const way = new Vector3(0, 0, -1)
+
+  it('lands where it was aimed, then skips twice', () => {
+    const points = skips(new Vector3(3, 0, 0), way, [])
+    expect(points).toHaveLength(3)
+    expect(points[0]).toEqual(new Vector3(3, 0, 0))
+    expect(points[2].z).toBeLessThan(points[1].z)
+  })
+
+  it('never skips onto a beach', () => {
+    expect(skips(new Vector3(0, 0, 0), way, [new Vector3(0, -12, 9)])).toHaveLength(1)
   })
 })

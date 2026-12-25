@@ -11,7 +11,7 @@ import { profile } from './profile'
  */
 
 export const greeting =
-  'Hi, I’m Ajay, well, the animated one. Ask me about my work, my projects or what I do for fun.'
+  'Hi, I’m Ajay. Ask me about my work, my projects or what I do for fun.'
 
 export interface TopicAction {
   label: string

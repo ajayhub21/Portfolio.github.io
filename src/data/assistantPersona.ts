@@ -7,7 +7,6 @@ import type { Mood } from '../lib/expressions'
 
 export const assistantProfile = {
   name: 'Ajay',
-  role: 'Pre-written answers',
 }
 
 export interface Teaser {

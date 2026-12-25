@@ -139,6 +139,12 @@
   transform-origin: bottom right;
 }
 
+.trouble {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
 .bubbleText {
   padding: var(--space-3) 0 var(--space-3) var(--space-4);
   font-size: var(--text-sm);
@@ -324,13 +330,6 @@
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--text);
-}
-
-.role {
-  margin-top: 2px;
-  font-size: var(--text-xs);
-  line-height: 1.4;
-  color: var(--text-muted);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -607,7 +606,7 @@
 
 /* Phones held sideways have no room for the speech bubble beside the page's words. */
 @media (max-height: 520px) and (min-aspect-ratio: 19/20) {
-  .bubble {
+  .bubble:not(.trouble) {
     display: none;
   }
 }

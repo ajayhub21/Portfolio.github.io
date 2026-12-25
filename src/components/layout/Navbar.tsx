@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { navItems } from '../../data/navigation'
 import { profile, professionalSocials } from '../../data/profile'
 import { useActiveSection } from '../../hooks/useActiveSection'
@@ -13,18 +13,38 @@ interface NavbarProps {
 
 const sectionIds = navItems.map((item) => item.id)
 
+/** The voyage's boat, small enough to sail along the menu. */
+const Sailboat = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="currentColor">
+    <path d="M11 2.2v13.1H4.1C5.2 10 7.6 5.6 11 2.2Z" />
+    <path d="M12.7 5.4c2.9 2.5 4.9 5.9 5.8 9.9h-5.8Z" opacity="0.6" />
+    <path d="M2.6 17h18.8c-.7 2.6-2.5 4.2-4.9 4.2h-9C5.1 21.2 3.3 19.6 2.6 17Z" />
+  </svg>
+)
+
 export function Navbar({ onOpenPalette }: NavbarProps) {
   const active = useActiveSection(sectionIds)
-  const [scrolled, setScrolled] = useState(false)
   const menuRef = useRef<HTMLDialogElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const linksRef = useRef<HTMLUListElement>(null)
+  // How far along the menu the boat has sailed, in pixels from the first link.
+  const [sailed, setSailed] = useState(0)
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+  useLayoutEffect(() => {
+    const list = linksRef.current
+    if (!list) return
+    const place = () => {
+      const link = list.querySelector<HTMLElement>('[aria-current="true"]')
+      const box = list.getBoundingClientRect()
+      const at = link?.getBoundingClientRect()
+      setSailed(at ? at.left + at.width / 2 - box.left : 0)
+    }
+    place()
+    // Link widths change once the web font arrives and when the window is resized.
+    const observer = new ResizeObserver(place)
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [active])
 
   const openMenu = () => menuRef.current?.showModal()
   const closeMenu = () => menuRef.current?.close()
@@ -38,18 +58,22 @@ export function Navbar({ onOpenPalette }: NavbarProps) {
   }, [])
 
   return (
-    <header className={`${styles.nav} ${scrolled ? styles.scrolled : ''}`}>
-      <div className={`container ${styles.inner}`}>
+    <header className={styles.nav}>
+      <div className={styles.bar}>
         <a href="#top" className={styles.brand}>
-          <span className={styles.mark} aria-hidden="true">
-            A
-          </span>
+          <Sailboat className={styles.mark} />
           <span className={styles.brandName}>{profile.fullName}</span>
           <span className="visually-hidden">, back to top</span>
         </a>
 
         <nav aria-label="Primary" className={styles.primary}>
-          <ul className={styles.links}>
+          <span className={styles.route} aria-hidden="true">
+            <span className={styles.wake} style={{ width: sailed }} />
+            <span className={styles.boat} style={{ transform: `translateX(${sailed}px)` }}>
+              <Sailboat />
+            </span>
+          </span>
+          <ul ref={linksRef} className={styles.links}>
             {navItems.map((item) => (
               <li key={item.id}>
                 <a
@@ -67,18 +91,14 @@ export function Navbar({ onOpenPalette }: NavbarProps) {
         <div className={styles.actions}>
           <button
             type="button"
-            className={styles.paletteButton}
+            className={`${styles.iconButton} ${styles.search}`}
             onClick={onOpenPalette}
             aria-haspopup="dialog"
             aria-keyshortcuts={modKeyLabel === '⌘' ? 'Meta+K' : 'Control+K'}
+            aria-label="Search commands"
+            title={`Search (${modKeyLabel} K)`}
           >
-            <Icon name="search" size={16} />
-            <span className={styles.paletteText}>
-              Search<span className="visually-hidden"> commands</span>
-            </span>
-            <kbd aria-hidden="true">
-              {modKeyLabel}&nbsp;K
-            </kbd>
+            <Icon name="search" />
           </button>
           <ThemeToggle />
           <a
@@ -87,7 +107,6 @@ export function Navbar({ onOpenPalette }: NavbarProps) {
             className={styles.resume}
           >
             Resume
-            <Icon name="download" size={15} />
           </a>
           <button
             ref={menuButtonRef}
@@ -111,7 +130,10 @@ export function Navbar({ onOpenPalette }: NavbarProps) {
       >
         <div className={styles.sheetInner}>
           <div className={styles.sheetTop}>
-            <span className={styles.brandName}>{profile.fullName}</span>
+            <span className={styles.brand}>
+              <Sailboat className={styles.mark} />
+              <span className={styles.brandName}>{profile.fullName}</span>
+            </span>
             <button type="button" className={styles.iconButton} onClick={closeMenu} aria-label="Close menu">
               <Icon name="close" />
             </button>

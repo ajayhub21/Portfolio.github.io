@@ -25,7 +25,7 @@ export interface SharedUniforms {
   night: { value: number }
 }
 
-export function createWater(shared: SharedUniforms, shores: Vector3[]) {
+export function createWater(shared: SharedUniforms, shores: Vector3[], drops: Vector4[]) {
   const uniforms = {
     ...shared,
     deep: { value: new Color() },
@@ -34,6 +34,7 @@ export function createWater(shared: SharedUniforms, shores: Vector3[]) {
     light: { value: new Vector3(0, 1, 0) },
     boat: { value: new Vector4() },
     shores: { value: shores },
+    drops: { value: drops },
   }
   const material = new ShaderMaterial({
     uniforms,
@@ -58,6 +59,7 @@ export function createWater(shared: SharedUniforms, shores: Vector3[]) {
       uniform vec3 light;
       uniform vec4 boat; // x, z and heading
       uniform vec3 shores[${shores.length}]; // x, z and radius of every island
+      uniform vec4 drops[${drops.length}]; // x, z, time and strength of every stone that landed
       varying vec3 place;
       ${hazeGLSL}
 
@@ -80,7 +82,25 @@ export function createWater(shared: SharedUniforms, shores: Vector3[]) {
         float near = 1.0 - smoothstep(30.0, 170.0, far);
 
         float here = ripples(p);
-        vec3 normal = normalize(vec3((here - ripples(p + vec2(0.35, 0.0))) * 0.9 * near, 1.0, (here - ripples(p + vec2(0.0, 0.35))) * 0.9 * near));
+        vec2 slope = vec2(here - ripples(p + vec2(0.35, 0.0)), here - ripples(p + vec2(0.0, 0.35))) * 0.9 * near;
+
+        // Rings spreading from thrown stones: they tilt the water, and their crests catch the light.
+        float rings = 0.0;
+        for (int i = 0; i < ${drops.length}; i++) {
+          float age = time - drops[i].z;
+          if (drops[i].w <= 0.0 || age < 0.0 || age > 5.0) continue;
+          vec2 off = p - drops[i].xy;
+          float r = length(off);
+          float front = 0.5 + age * 3.4;
+          float reach = smoothstep(front + 0.5, front - 0.3, r) * smoothstep(front - 7.0, front - 1.0, r);
+          float strength = drops[i].w * exp(-age * 0.6) * reach;
+          float wave = cos((r - front) * 3.6);
+          slope += off / max(r, 0.1) * sin((r - front) * 3.6) * strength * 0.55;
+          rings += smoothstep(0.62, 0.95, wave) * strength;
+          // A burst of white where it went in.
+          rings += drops[i].w * smoothstep(1.3, 0.2, r) * smoothstep(0.7, 0.0, age);
+        }
+        vec3 normal = normalize(vec3(slope.x, 1.0, slope.y));
 
         // Water gets lighter towards a shore, with two lines of foam washing in and out.
         float shore = 1e4;
@@ -104,7 +124,7 @@ export function createWater(shared: SharedUniforms, shores: Vector3[]) {
         float across = abs(dot(rel, vec2(-ahead.y, ahead.x)));
         float behind = max(-along, 0.0);
         float wake = smoothstep(0.5, 0.0, abs(across - 0.7 - behind * 0.2)) * smoothstep(17.0, 1.0, behind) * step(-1.8, -along);
-        foam += wake * (0.5 + 0.5 * noise(p * 2.2));
+        foam += wake * (0.5 + 0.5 * noise(p * 2.2)) + rings;
         color = mix(color, mix(vec3(1.0), vec3(0.62, 0.8, 1.0), night), clamp(foam, 0.0, 1.0) * mix(0.8, 0.42, night));
 
         // Sun or moon glitter.

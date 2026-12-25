@@ -11,6 +11,7 @@ import { Hero } from './components/sections/Hero'
 import { OffTheClock } from './components/sections/OffTheClock'
 import { Projects } from './components/sections/Projects'
 import { Skills } from './components/sections/Skills'
+import { Optional } from './components/ui/Optional'
 import { VoyageBackground } from './components/voyage/VoyageBackground'
 import { useReveal } from './hooks/useReveal'
 import { initMotion } from './lib/motion'
@@ -41,7 +42,9 @@ export default function App() {
         Skip to content
       </a>
       <div id="top" />
-      <VoyageBackground />
+      <Optional>
+        <VoyageBackground />
+      </Optional>
       <Navbar onOpenPalette={openPalette} />
       <main id="main" tabIndex={-1}>
         <Hero />
@@ -55,7 +58,9 @@ export default function App() {
       </main>
       <Footer />
       <CommandPalette open={paletteOpen} onClose={closePalette} />
-      <AssistantLauncher />
+      <Optional>
+        <AssistantLauncher />
+      </Optional>
     </>
   )
 }

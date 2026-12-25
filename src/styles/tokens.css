@@ -48,7 +48,8 @@
   --container: 1200px;
   --container-narrow: 760px;
   --gutter: clamp(1.25rem, 0.8rem + 2.4vw, 2.5rem);
-  --nav-height: 64px;
+  /* Space the floating menu bar takes at the top, including the gap above it. */
+  --nav-height: 80px;
 
   /* Radius (kept deliberately modest) */
   --radius-xs: 4px;
@@ -98,7 +99,6 @@
   --shadow-sm: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-md: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 2px 4px rgb(0 0 0 / 0.3), 0 6px 10px -6px rgb(0 0 0 / 0.5);
   --shadow-lg: 0 1px 0 rgb(255 255 255 / 0.07) inset, 0 2px 4px rgb(0 0 0 / 0.35), 0 10px 16px -8px rgb(0 0 0 / 0.6);
-  --nav-bg: rgb(4 10 20 / 0.72);
   /* Static fallback scene (before WebGL loads, or without it) */
   --sky-top: #030814;
   --sky-horizon: #0c1f3a;
@@ -131,7 +131,6 @@
   --shadow-sm: 0 1px 2px rgb(10 40 64 / 0.07), 0 0 0 1px rgb(10 40 64 / 0.02);
   --shadow-md: 0 2px 4px rgb(10 40 64 / 0.06), 0 6px 10px -6px rgb(10 40 64 / 0.14);
   --shadow-lg: 0 2px 4px rgb(10 40 64 / 0.07), 0 10px 16px -8px rgb(10 40 64 / 0.18);
-  --nav-bg: rgb(238 246 249 / 0.78);
   --sky-top: #8cc8ec;
   --sky-horizon: #e8f4f9;
   --sea-top: #d9eff5;

@@ -12,6 +12,8 @@ import {
   MeshLambertMaterial,
   PCFShadowMap,
   PerspectiveCamera,
+  Plane,
+  Raycaster,
   Scene,
   Vector2,
   Vector3,
@@ -24,6 +26,7 @@ import { createBoat, createIsland, createMarker, framing, type Island } from './
 import { Kit, ball, glowing, random } from './kit'
 import { layOut, routeThrough, voyageAt, type Pinned } from './route'
 import { createSky, daylight, moonlight, type Hour } from './sky'
+import { createStones } from './stones'
 import { createRouteLine, createWater, swell, type SharedUniforms } from './water'
 
 export interface VoyageOptions {
@@ -43,6 +46,9 @@ export interface VoyageHandle {
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v))
 const smooth = (t: number) => t * t * (3 - 2 * t)
 const breathe = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
+
+/** Parts of the page where a click means something else. */
+const notSea = 'a, button, input, textarea, select, label, img, dialog, header, footer, [role="dialog"], [data-fade]'
 
 /** Most pixels drawn per frame, so large and high-density screens stay smooth. */
 const MAX_PIXELS = 2_600_000
@@ -102,6 +108,9 @@ export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOpt
   const lift = new AmbientLight('#ffffff', 0.25)
   scene.add(sun, sun.target, fill, lift)
 
+  let time = 14
+  /** How much the boat is rocking from stones landing beside it. */
+  let rock = 0
   const boat = createBoat()
   scene.add(boat.group)
   const marker = createMarker()
@@ -129,10 +138,9 @@ export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOpt
     return { target, distance: distance * (i === 0 ? 1.16 : 1), yaw: place.side * 0.16, pitch: i === 0 ? 0.13 : 0.21, side: place.side, radius }
   })
   const targets = new CatmullRomCurve3(views.map((view) => view.target), false, 'catmullrom', 0.5)
-  const water = createWater(
-    shared,
-    places.map((place, i) => new Vector3(place.island.x, place.island.z, views[i].radius * 1.06)),
-  )
+  const shores = places.map((place, i) => new Vector3(place.island.x, place.island.z, views[i].radius * 1.06))
+  const stones = createStones(scene, shores, (x, z) => swell(x, z, time))
+  const water = createWater(shared, shores, stones.drops)
   scene.add(water.mesh)
 
   // Clouds and gulls ----------------------------------------------------------------------------
@@ -192,7 +200,6 @@ export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOpt
   let running = false
   let shown = false
   let last = 0
-  let time = 14
   let average = 16
   let settled = 0
   let destroyed = false
@@ -283,7 +290,7 @@ export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOpt
     const heading = Math.atan2(way.z, way.x)
     const up = swell(spot.x, spot.z, time)
     boat.group.position.set(spot.x, up * 0.8 + 0.12, spot.z)
-    boat.group.rotation.set(Math.sin(time * 1.1) * 0.05, -heading, (swell(spot.x + way.x * 2, spot.z + way.z * 2, time) - up) * 0.3, 'YXZ')
+    boat.group.rotation.set(Math.sin(time * 1.1) * 0.05 + Math.sin(time * 6) * 0.16 * rock, -heading, (swell(spot.x + way.x * 2, spot.z + way.z * 2, time) - up) * 0.3, 'YXZ')
     boat.wave(time)
     water.uniforms.boat.value.set(spot.x, spot.z, heading, 0)
     line.uniforms.travelled.value = progress - 0.0012
@@ -381,6 +388,10 @@ export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOpt
     if (Math.abs(goal - at) < 0.0002) at = goal
     lean.lerp(pointer, 1 - Math.exp(-dt / 500))
     clouds.forEach((cloud, i) => (cloud.position.x += (dt / 1000) * (0.35 + (i % 4) * 0.12)))
+    rock *= Math.exp(-dt / 700)
+    stones.update(time, night, (at, strength) => {
+      rock = Math.min(1, rock + strength * clamp(1 - at.distanceTo(boat.group.position) / 14))
+    })
     adapt(now, dt)
     draw()
   }
@@ -406,6 +417,35 @@ export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOpt
     })
   }
 
+  // A click or tap on open water throws a stone there. Anything else on the page keeps its click.
+  const sea = new Plane(new Vector3(0, 1, 0), 0)
+  const ray = new Raycaster()
+  const press = { x: 0, y: 0, at: 0 }
+  let thrown = 0
+  const onDown = (event: PointerEvent) => {
+    press.x = event.clientX
+    press.y = event.clientY
+    press.at = event.isPrimary && event.button === 0 ? performance.now() : 0
+  }
+  const onUp = (event: PointerEvent) => {
+    // Not a drag, a scroll or a long press.
+    if (performance.now() - press.at > 500 || Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) return
+    if (!running || !shown || !(event.target instanceof Element) || event.target.closest(notSea)) return
+    const box = canvas.getBoundingClientRect()
+    const x = ((event.clientX - box.left) / box.width) * 2 - 1
+    ray.setFromCamera(new Vector2(x, 1 - ((event.clientY - box.top) / box.height) * 2), camera)
+    const aim = ray.ray.intersectPlane(sea, new Vector3())
+    const far = aim?.distanceTo(camera.position) ?? Infinity
+    if (!aim || far > 190) return
+    // Islands and the boat are in the way of the water behind them.
+    const solidThings = [boat.group, ...islands.flatMap((island) => (island?.group.visible ? [island.group] : []))]
+    if (ray.intersectObjects(solidThings, true).some((hit) => hit.object.castShadow && hit.distance < far)) return
+    // It comes from the viewer's hand, just below the picture.
+    ray.setFromCamera(new Vector2(x * 0.5, -1.25), camera)
+    stones.throwAt(ray.ray.at(12, new Vector3()), aim, time)
+    canvas.dataset.stones = String(++thrown)
+  }
+
   const onVisibility = () => (document.hidden ? stop() : start())
   const onPointer = (event: PointerEvent) => {
     if (event.pointerType === 'mouse') pointer.set((event.clientX / window.innerWidth) * 2 - 1, (event.clientY / window.innerHeight) * 2 - 1)
@@ -423,7 +463,11 @@ export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOpt
   sizes.observe(document.body)
   window.addEventListener('scroll', drawStill, { passive: true })
   document.addEventListener('visibilitychange', onVisibility)
-  if (!still) window.addEventListener('pointermove', onPointer, { passive: true })
+  if (!still) {
+    window.addEventListener('pointermove', onPointer, { passive: true })
+    window.addEventListener('pointerdown', onDown, { passive: true })
+    window.addEventListener('pointerup', onUp, { passive: true })
+  }
   canvas.addEventListener('webglcontextlost', onLost)
   canvas.addEventListener('webglcontextrestored', onRestored)
 
@@ -434,6 +478,8 @@ export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOpt
     window.removeEventListener('scroll', drawStill)
     document.removeEventListener('visibilitychange', onVisibility)
     window.removeEventListener('pointermove', onPointer)
+    window.removeEventListener('pointerdown', onDown)
+    window.removeEventListener('pointerup', onUp)
     canvas.removeEventListener('webglcontextlost', onLost)
     canvas.removeEventListener('webglcontextrestored', onRestored)
     scene.traverse((part) => {
