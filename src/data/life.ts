@@ -1,11 +1,12 @@
 import { asset } from '../lib/asset'
 
 export interface LifePhoto {
+  id: string
   src: string
   alt: string
 }
 
-const photo = (slug: string, alt: string): LifePhoto => ({ src: asset(`images/life/${slug}.webp`), alt })
+const photo = (slug: string, alt: string): LifePhoto => ({ id: slug, src: asset(`images/life/${slug}.webp`), alt })
 
 export const lifePhotos: LifePhoto[] = [
   photo('boat', 'Ajay wearing a life jacket on a boat ride along a river'),

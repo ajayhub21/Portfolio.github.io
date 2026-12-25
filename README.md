@@ -43,7 +43,7 @@ src/
     sections/             Hero, About, Experience, Projects, Skills, Credentials, OffTheClock, Contact
     projects/             ProjectCard and the explanatory project diagrams
     palette/              Command palette (native <dialog>, combobox pattern)
-    assistant/            “Tessa” keyword assistant — panel is lazy-loaded on first open
+    assistant/            live portrait of Ajay (his photo, moved by a small WebGL shader; moods in lib/expressions.ts) and his chat; answers load on first open
     ui/                   Button, Icon, SectionHeader, TagList
   hooks/                  useActiveSection, useReveal, useCopy
   lib/                    theme store, smooth scroll + parallax, assistant matcher, asset paths
@@ -52,6 +52,7 @@ src/
 public/                   resume PDF, optimized WebP images, icons, OG image, robots/sitemap
 design/source-images/     original photos (not deployed); input for `npm run images`
 scripts/optimize-images.py
+scripts/build-avatar.py   prepares ajay.png for the live portrait in the chat
 ```
 
 ## Updating content
@@ -61,6 +62,8 @@ Edit the files in `src/data/` — components read everything from there.
 - **Resume:** replace `public/assets/Ajay-R-Frontend-Developer-Resume.pdf` (keep the file name).
 - **Projects:** `src/data/projects.ts`. Add `links` only when a public URL exists;
   otherwise set `availability` to explain why (e.g. proprietary client work).
+- **Chat answers:** `src/data/assistant.ts`. Each topic has keywords, a reply, his reaction (`mood`)
+  and follow-up questions. The speech-bubble lines are in `src/data/assistantPersona.ts`.
 - **Certificates:** add a `url` in `src/data/credentials.ts` to show a “View credential” link.
 - **Photos:** put originals in `design/source-images/`, list them in
   `scripts/optimize-images.py` and `src/data/life.ts`, then run `npm run images`.

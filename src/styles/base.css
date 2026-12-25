@@ -156,6 +156,11 @@ kbd {
   contain-intrinsic-size: auto 1000px;
 }
 
+/* Set before jumping to a section, so the jump uses real heights rather than the estimate above. */
+[data-measured] .section {
+  content-visibility: visible;
+}
+
 
 .visually-hidden {
   position: absolute !important;

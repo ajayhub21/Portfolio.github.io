@@ -1,4 +1,20 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+
+/**
+ * Record what the contact section announces. The message shows for only two seconds, which a busy
+ * computer can miss when it checks the page now and then.
+ */
+async function recordAnnouncements(page: Page) {
+  await page.evaluate(() => {
+    const status = document.querySelector('#contact [role="status"]')!
+    const heard: string[] = []
+    ;(window as unknown as { __heard: string[] }).__heard = heard
+    new MutationObserver(() => {
+      if (status.textContent) heard.push(status.textContent)
+    }).observe(status, { childList: true, characterData: true, subtree: true })
+  })
+  return () => page.evaluate(() => (window as unknown as { __heard: string[] }).__heard)
+}
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./')
@@ -36,10 +52,10 @@ test('Copy Email puts the address on the clipboard', async ({ page, context }) =
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   const button = page.getByRole('button', { name: 'Copy Email' })
   await button.scrollIntoViewIfNeeded()
+  const heard = await recordAnnouncements(page)
   await button.click()
 
-  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
-  await expect(page.getByRole('status').filter({ hasText: 'copied' })).toBeVisible()
+  await expect.poll(heard).toEqual(['Email address copied to clipboard.'])
   const email = await page.locator('#contact a[href^="mailto:"]').first().textContent()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(email?.trim())
 })
@@ -56,9 +72,10 @@ test('Copy Email still works when the Clipboard API is unavailable', async ({ pa
   await page.reload()
   const button = page.getByRole('button', { name: 'Copy Email' })
   await button.scrollIntoViewIfNeeded()
+  const heard = await recordAnnouncements(page)
   await button.click()
 
-  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
+  await expect.poll(heard).toEqual(['Email address copied to clipboard.'])
   const copied = await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied)
   expect(copied.join('')).toContain('@')
 })
@@ -68,6 +85,65 @@ test('theme toggle switches between light and dark', async ({ page }) => {
   const before = await html.getAttribute('data-theme')
   await page.getByRole('button', { name: /Switch to (light|dark) theme/ }).click()
   await expect(html).not.toHaveAttribute('data-theme', before ?? '')
+})
+
+test('the animated Ajay offers a question, answers it and reacts', async ({ page }) => {
+  const offer = page.getByRole('button', { name: 'Want to know my main stack?' })
+  // Sections above grow as they load, so keep heading for Skills until the page has settled there.
+  await expect(async () => {
+    await page.evaluate(() => document.getElementById('skills')?.scrollIntoView({ block: 'center' }))
+    await expect(offer).toBeVisible({ timeout: 4000 })
+  }).toPass({ timeout: 40_000 })
+  await offer.click()
+
+  const chat = page.getByRole('dialog', { name: 'Ajay' })
+  const ajay = chat.locator('[data-mood]')
+  await expect(chat.getByRole('log')).toContainText('Redux Toolkit')
+  await expect(ajay).toHaveAttribute('data-mood', 'explain')
+
+  const input = chat.getByRole('textbox', { name: 'Ask Ajay a question' })
+  await input.fill('Do you play crickt?')
+  await expect(ajay).toHaveAttribute('data-mood', 'listen')
+  // He only thinks for a moment, so note every mood as it happens instead of trying to catch it.
+  await ajay.evaluate((el: HTMLElement) => {
+    const moods: (string | undefined)[] = []
+    new MutationObserver(() => moods.push(el.dataset.mood)).observe(el, { attributeFilter: ['data-mood'] })
+    Object.assign(window, { moods })
+  })
+  await input.press('Enter')
+  await expect(chat.getByRole('log')).toContainText('badminton')
+  expect(await page.evaluate(() => (window as unknown as { moods: string[] }).moods)).toContain('think')
+  await expect(ajay).toHaveAttribute('data-mood', 'smile')
+
+  await input.fill('qwerty zxcv')
+  await input.press('Enter')
+  await expect(ajay).toHaveAttribute('data-mood', 'unsure')
+  await expect(chat.getByRole('link', { name: 'Email me' }).last()).toHaveAttribute('href', /^mailto:/)
+
+  await chat.getByRole('button', { name: 'Say hi to the animated Ajay' }).click()
+  await expect(ajay).toHaveAttribute('data-mood', 'surprised')
+
+  await page.keyboard.press('Escape')
+  await expect(chat).toBeHidden()
+  await expect(page.getByRole('button', { name: /^Ask me/ })).toBeFocused()
+})
+
+test('a menu link lands on its section', async ({ page, isMobile }) => {
+  if (isMobile) await page.getByRole('button', { name: 'Open menu' }).click()
+  await page.getByRole('link', { name: 'Skills', exact: true }).first().click()
+  await expect
+    .poll(() => page.evaluate(() => Math.abs((document.getElementById('skills')?.getBoundingClientRect().top ?? 1e4) - 80)), {
+      timeout: 10_000,
+    })
+    .toBeLessThan(40)
+})
+
+test('dismissing the speech bubble keeps it away', async ({ page }) => {
+  await page.evaluate(() => document.getElementById('skills')?.scrollIntoView({ block: 'center' }))
+  await page.getByRole('button', { name: 'Dismiss chat suggestions' }).click()
+  await page.evaluate(() => document.getElementById('contact')?.scrollIntoView({ block: 'center' }))
+  await page.waitForTimeout(2000)
+  await expect(page.getByRole('button', { name: 'Dismiss chat suggestions' })).toHaveCount(0)
 })
 
 test('no console errors while scrolling the whole page', async ({ page }) => {

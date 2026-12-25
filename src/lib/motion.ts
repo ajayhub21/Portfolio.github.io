@@ -10,15 +10,13 @@ let lenis: Lenis | null = null
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-function navOffset(): number {
-  const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-height')) || 64
-  return -(nav + 16)
-}
-
 /** Scroll to a section (or to the top with `0`) using the active scroll engine. */
 export function scrollToTarget(target: HTMLElement | 0): void {
+  document.documentElement.dataset.measured = ''
   if (lenis) {
-    lenis.scrollTo(target, { offset: target === 0 ? 0 : navOffset() })
+    lenis.resize()
+    // Lenis honours the page's scroll-padding-top, which leaves room for the menu bar.
+    lenis.scrollTo(target)
     return
   }
   const behavior: ScrollBehavior = prefersReducedMotion() ? 'auto' : 'smooth'

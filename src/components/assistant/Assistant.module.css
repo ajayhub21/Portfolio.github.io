@@ -1,79 +1,233 @@
-.launcher {
+/* --- Launcher: Ajay leaning out of a porthole ------------------------------ */
+
+.dock {
   position: fixed;
-  right: max(var(--space-5), env(safe-area-inset-right));
+  right: max(1.75rem, env(safe-area-inset-right));
   bottom: max(var(--space-5), env(safe-area-inset-bottom));
   z-index: var(--z-float);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-width: 52px;
-  height: 52px;
-  padding: 6px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-full);
-  background: var(--bg-elevated);
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  pointer-events: none;
+}
+
+.dock > * {
+  pointer-events: auto;
+}
+
+.launcher {
+  position: relative;
+  flex: none;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
   color: var(--text);
-  box-shadow: var(--shadow-md);
-  transition: border-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  transition: transform var(--duration-base) var(--ease-out);
 }
 
 @media (hover: hover) {
   .launcher:hover {
-    border-color: var(--text-subtle);
+    transform: translateY(-3px);
   }
 }
 
 .launcher:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
-/* Small screens: keep the hero CTAs unobstructed until the visitor scrolls. */
-@media (max-width: 767px) {
-  .launcher:not([data-past-hero]) {
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(8px);
+/* More room on desktop, so he can be more noticeable. */
+@media (min-width: 1024px) {
+  .dock:not([data-open]) .launcher {
+    scale: 1.14;
+    transform-origin: bottom right;
   }
 
-  .launcher {
+  .dock:not([data-open]) {
+    right: 2.25rem;
+    gap: var(--space-6);
+  }
+}
+
+.launcher:focus-visible {
+  border-radius: 50%;
+}
+
+.porthole {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  background: linear-gradient(var(--sky-top), var(--sky-horizon));
+  box-shadow: var(--shadow-md);
+}
+
+.dock[data-open] .porthole {
+  border-width: 1px;
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+}
+
+.dock[data-open] .launcher {
+  width: 56px;
+  height: 56px;
+}
+
+/* The 138px portrait is placed so his face is centred in the circle. His hair rises above the rim;
+   from the middle down he is cut to the inside of the ring, so his shoulders fill it exactly. */
+.popout {
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 138px;
+  height: 109px;
+  margin-left: -58px;
+  clip-path: path('M-20 -30H158V68H99A41 41 0 0 1 17 68H-20Z');
+  pointer-events: none;
+}
+
+/* The still photo stands in until the live one has drawn its first frame. */
+.portrait {
+  position: relative;
+  display: block;
+}
+
+.portrait > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.portrait canvas:not([data-ready]) {
+  visibility: hidden;
+}
+
+.launcherTag {
+  position: absolute;
+  left: 50%;
+  bottom: -11px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.ripple {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.bubble {
+  display: flex;
+  align-items: flex-start;
+  max-width: min(250px, calc(100vw - 9rem));
+  margin-bottom: 56px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-md);
+  transform-origin: bottom right;
+}
+
+.bubbleText {
+  padding: var(--space-3) 0 var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+}
+
+@media (hover: hover) {
+  .bubbleText:hover {
+    color: var(--accent);
+  }
+}
+
+.bubbleClose {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 40px;
+  color: var(--text-subtle);
+}
+
+@media (hover: hover) {
+  .bubbleClose:hover {
+    color: var(--text);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bubble {
+    animation: bubble-in 420ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+
+  .ripple {
+    animation: ripple 1.5s var(--ease-out) 2;
+  }
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translate(10px, 10px) scale(0.85);
+  }
+}
+
+@keyframes ripple {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+@media (max-width: 767px) {
+  .dock {
     transition:
       opacity var(--duration-base) var(--ease-out),
       transform var(--duration-base) var(--ease-out),
       visibility var(--duration-base);
   }
-}
 
-.launcherAvatar {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--surface-2);
-  object-fit: cover;
-}
+  /* Keep the hero CTAs unobstructed until the visitor scrolls. */
+  .dock:not([data-past-hero]) {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+  }
 
-.launcherText {
-  display: none;
-  padding-right: var(--space-3);
-  font-size: var(--text-sm);
-  font-weight: 500;
-}
-
-@media (min-width: 768px) {
-  .launcherText {
-    display: inline;
+  /* The open chat fills the screen and has its own close button. */
+  .dock[data-open] {
+    display: none;
   }
 }
+
+/* --- Chat panel ------------------------------------------------------------ */
 
 .panel {
   position: fixed;
   right: max(var(--space-5), env(safe-area-inset-right));
-  bottom: calc(max(var(--space-5), env(safe-area-inset-bottom)) + 64px);
+  bottom: calc(max(var(--space-5), env(safe-area-inset-bottom)) + 68px);
   z-index: var(--z-float);
   display: flex;
   flex-direction: column;
-  width: min(380px, calc(100vw - 2.5rem));
-  height: min(560px, calc(100svh - 160px));
+  width: 400px;
+  height: min(660px, calc(100svh - var(--nav-height) - 108px));
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-xl);
   background: var(--bg-elevated);
@@ -82,8 +236,21 @@
   transform-origin: bottom right;
 }
 
+.panel:focus {
+  outline: none;
+}
+
 .panel[hidden] {
   display: none;
+}
+
+@media (max-width: 767px) {
+  .panel {
+    right: max(var(--space-3), env(safe-area-inset-right));
+    bottom: max(var(--space-3), env(safe-area-inset-bottom));
+    width: min(440px, calc(100vw - var(--space-6)));
+    height: min(700px, calc(100svh - var(--nav-height) - var(--space-6)));
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -99,32 +266,115 @@
   }
 }
 
-.header {
+/* The stage: Ajay in front of the same sea and sky as the page. */
+.stage {
+  position: relative;
+  flex: none;
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--border);
+  align-items: flex-end;
+  height: 188px;
+  background: linear-gradient(var(--sky-top), var(--sky-horizon) 78%);
+  overflow: hidden;
 }
 
-.header > div {
+.sea {
+  position: absolute;
+  inset: auto 0 0;
+  --water: color-mix(in srgb, var(--accent) 38%, var(--sea-top));
+  height: 24px;
+  background: linear-gradient(var(--water), color-mix(in srgb, var(--accent) 16%, var(--sea-deep)));
+}
+
+/* A row of soft crests drifting along the top of the water. */
+.sea::before {
+  content: '';
+  position: absolute;
+  inset: -4px -72px auto;
+  height: 5px;
+  background: radial-gradient(ellipse 38px 5px at 50% 100%, var(--water) 94%, transparent) 0 0 / 72px 5px repeat-x;
+}
+
+.actor {
+  position: relative;
+  flex: none;
+  width: 248px;
+  height: 188px;
+  margin-left: -14px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.actor:focus-visible {
+  outline-offset: -4px;
+}
+
+.stageText {
+  position: relative;
   flex: 1;
   min-width: 0;
-}
-
-.avatar {
-  border-radius: 50%;
-  background: var(--surface-2);
+  align-self: center;
+  padding: var(--space-6) var(--space-3) 0 0;
 }
 
 .name {
-  font-size: var(--text-sm);
+  font-size: var(--text-lg);
   font-weight: 600;
 }
 
+.caption {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text);
+}
+
 .role {
+  margin-top: 2px;
   font-size: var(--text-xs);
-  color: var(--text-subtle);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sea::before {
+    animation: drift 5s linear infinite;
+  }
+
+  .caption {
+    animation: caption-in 260ms var(--ease-out);
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(72px);
+  }
+}
+
+@keyframes caption-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+@media (max-height: 640px) {
+  .stage {
+    height: 132px;
+  }
+
+  .actor {
+    height: 132px;
+  }
+
+  .stageText {
+    padding-top: var(--space-2);
+  }
+}
+
+.headerButtons {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: flex;
 }
 
 .headerButton {
@@ -153,8 +403,20 @@
   overscroll-behavior: contain;
 }
 
+.turnUser,
+.turnBot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+.turnUser {
+  align-items: flex-end;
+}
+
 .message {
-  max-width: 88%;
+  max-width: 90%;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
   font-size: var(--text-sm);
@@ -163,7 +425,6 @@
 }
 
 .bot {
-  align-self: flex-start;
   background: var(--surface-2);
   border-bottom-left-radius: var(--radius-xs);
 }
@@ -174,13 +435,71 @@
 }
 
 .user {
-  align-self: flex-end;
   background: var(--accent);
   color: var(--accent-contrast);
   border-bottom-right-radius: var(--radius-xs);
 }
 
+/* A new answer arrives word by word, in step with his mouth. The full text is in the DOM at once,
+   so screen readers get it whole. */
+@media (prefers-reduced-motion: no-preference) {
+  .message[data-speaking] .word {
+    animation: word-in 240ms var(--ease-out) both;
+    animation-delay: calc(var(--i) * 60ms);
+  }
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.photos {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 92px);
+  gap: var(--space-2);
+}
+
+.photos img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .action:hover {
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+}
+
 .typing {
+  align-self: flex-start;
   display: inline-flex;
   gap: 4px;
   padding: var(--space-4);
@@ -223,7 +542,7 @@
 }
 
 .suggestion {
-  min-height: 32px;
+  min-height: 34px;
   padding: 0 var(--space-3);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-full);

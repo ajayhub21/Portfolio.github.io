@@ -31,7 +31,7 @@ export function OffTheClock() {
   }, [near])
 
   return (
-    <section ref={sectionRef} className={`section ${styles.section}`} aria-labelledby="life-title">
+    <section ref={sectionRef} id="life" className={`section ${styles.section}`} aria-labelledby="life-title">
       <div className={`container ${styles.header}`}>
         <div data-split style={{ '--words': 3 } as CSSProperties}>
           <h2 id="life-title" className={styles.title}>

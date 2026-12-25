@@ -67,12 +67,6 @@ def portrait() -> None:
         save_webp(im.resize((width, width), Image.LANCZOS), IMG / f"portrait-{width}.webp", 82)
 
 
-def avatar() -> None:
-    im = load("MyAvatar.png")
-    im = crop_ratio(im, 1.0, focus_y=0.22)
-    save_webp(im.resize((128, 128), Image.LANCZOS), IMG / "assistant-avatar.webp", 80)
-
-
 # Hand-picked candid photos for the "Off the clock" strip, with descriptive alt text.
 LIFE = [
     ("Screenshot 2026-05-10 222522.png", "boat", 0.45),
@@ -140,7 +134,6 @@ def icons() -> None:
 
 if __name__ == "__main__":
     portrait()
-    avatar()
     life()
     og_card()
     icons()
