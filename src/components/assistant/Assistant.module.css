@@ -605,8 +605,15 @@
 }
 
 /* Phones held sideways have no room for the speech bubble beside the page's words. */
-@media (max-height: 520px) and (min-aspect-ratio: 19/20) {
+@media (max-height: 520px) and (min-aspect-ratio: 21/20) {
   .bubble:not(.trouble) {
+    display: none;
+  }
+}
+
+/* At the footer the bubble would cover its links on narrow screens. */
+@media (max-width: 767px) {
+  .dock[data-at-end] .bubble:not(.trouble) {
     display: none;
   }
 }

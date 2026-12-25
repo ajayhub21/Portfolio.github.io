@@ -242,7 +242,7 @@
   margin-top: 0;
 }
 
-@media (max-aspect-ratio: 19/20) {
+@media (max-aspect-ratio: 21/20) {
   .actions {
     margin-top: var(--space-6);
   }
@@ -252,7 +252,7 @@
   }
 }
 
-@media (max-height: 520px) and (min-aspect-ratio: 19/20) {
+@media (max-height: 520px) and (min-aspect-ratio: 21/20) {
   .display {
     font-size: 2rem;
   }

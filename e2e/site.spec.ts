@@ -223,3 +223,22 @@ test('a click on the sea throws a stone, a click on words does not', async ({ pa
   await page.mouse.click(width * 0.5, height * (width > height ? 0.8 : 0.52))
   await expect(sea).toHaveAttribute('data-stones', '1')
 })
+
+test('the footer is readable and nothing covers its links', async ({ page }) => {
+  await page.goto('./')
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
+  const footer = page.getByRole('contentinfo')
+  await expect(footer).toBeInViewport()
+  expect(await footer.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)')
+  // Long enough for the chat to make its suggestion.
+  await page.waitForTimeout(2500)
+  const covered = await footer.getByRole('link').evaluateAll((links) =>
+    links
+      .filter((link) => {
+        const box = link.getBoundingClientRect()
+        return !link.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2))
+      })
+      .map((link) => link.textContent),
+  )
+  expect(covered).toEqual([])
+})

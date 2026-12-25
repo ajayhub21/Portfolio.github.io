@@ -214,7 +214,7 @@ export async function createVoyage(
   const resize = () => {
     let ratio = Math.min(density, 2) * quality.scale
     if (width * height * ratio * ratio > MAX_PIXELS) ratio = Math.sqrt(MAX_PIXELS / (width * height))
-    portrait = width / height < 0.95
+    portrait = width / height < 1.05
     renderer.setPixelRatio(ratio)
     renderer.setSize(width, height, false)
     camera.aspect = width / height

@@ -33,6 +33,8 @@ export function AssistantLauncher() {
   const [request, setRequest] = useState<{ id: number; question: string } | null>(null)
   // On small screens the button waits until the hero CTAs are scrolled past (see CSS).
   const [pastHero, setPastHero] = useState(false)
+  // Down at the footer a phone has no room for the bubble.
+  const [atEnd, setAtEnd] = useState(false)
   // Which section's bubble is up, and whether the visitor has already used or dismissed them.
   const [bubble, setBubble] = useState<string | null>(null)
   const [quiet, setQuiet] = useState(readQuiet)
@@ -43,7 +45,10 @@ export function AssistantLauncher() {
   const section = useActiveSection(teaserSections)
 
   useEffect(() => {
-    const onScroll = () => setPastHero(window.scrollY > window.innerHeight * 0.3)
+    const onScroll = () => {
+      setPastHero(window.scrollY > window.innerHeight * 0.3)
+      setAtEnd(window.scrollY + window.innerHeight > document.documentElement.scrollHeight - 180)
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -140,7 +145,7 @@ export function AssistantLauncher() {
     <>
       {AssistantPanel && <AssistantPanel open={open} onClose={closeChat} request={request} />}
 
-      <div className={styles.dock} data-past-hero={pastHero || open || undefined} data-open={open || undefined}>
+      <div className={styles.dock} data-past-hero={pastHero || open || undefined} data-open={open || undefined} data-at-end={atEnd || undefined}>
         {failed && !open && (
           <p className={`${styles.bubble} ${styles.trouble}`} role="status">
             The chat didn&rsquo;t load. Check your connection, then tap me again.
