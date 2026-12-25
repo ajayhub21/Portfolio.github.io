@@ -9,7 +9,6 @@ import {
   HemisphereLight,
   Mesh,
   MeshBasicMaterial,
-  MeshLambertMaterial,
   PCFShadowMap,
   PerspectiveCamera,
   Plane,
@@ -23,58 +22,85 @@ import {
 } from 'three'
 import type { Stop } from '../../data/voyage'
 import { createBoat, createIsland, createMarker, framing, type Island } from './islands'
-import { Kit, ball, glowing, random } from './kit'
+import { createGrain } from './grain'
+import { glowing, random, setGrain } from './kit'
+import { Quality } from './quality'
 import { layOut, routeThrough, voyageAt, type Pinned } from './route'
 import { createSky, daylight, moonlight, type Hour } from './sky'
 import { createStones } from './stones'
 import { createRouteLine, createWater, swell, type SharedUniforms } from './water'
 
+/** What the page tells the scene. The scene itself never touches the page, so it can run in a worker. */
 export interface VoyageOptions {
   stops: Stop[]
   day: boolean
-  reducedMotion: boolean
-  /** The page's steps, one per stop, in the same order. */
-  steps: HTMLElement[]
-  onReady?: () => void
+  /** One still view per stop instead of movement. */
+  still: boolean
+  small: boolean
+  view: View
+  scroll: number
 }
 
-export interface VoyageHandle {
-  setDay(day: boolean): void
+export interface View {
+  width: number
+  height: number
+  density: number
+  /** Where each step of the page holds still, one per stop. */
+  pinned: Pinned[]
+}
+
+export interface VoyageControls {
+  view(view: View): void
+  scroll(y: number): void
+  day(day: boolean): void
+  /** Pointer position, -1 to 1 in both directions. */
+  lean(x: number, y: number): void
+  /** A press on the picture, -1 to 1 with y upwards. */
+  press(x: number, y: number): void
+  /** Milliseconds the page takes per frame while scrolling. */
+  pace(ms: number): void
+  visible(visible: boolean): void
   destroy(): void
+}
+
+export interface VoyageEvents {
+  /** The first picture is on screen. */
+  ready(): void
+  /** A stone is on its way. */
+  thrown(): void
 }
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v))
 const smooth = (t: number) => t * t * (3 - 2 * t)
 const breathe = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
 
-/** Parts of the page where a click means something else. */
-const notSea = 'a, button, input, textarea, select, label, img, dialog, header, footer, [role="dialog"], [data-fade]'
-
-/** Most pixels drawn per frame, so large and high-density screens stay smooth. */
-const MAX_PIXELS = 2_600_000
+/** Most pixels drawn per frame: a full HD screen at 125%, or a sharp phone. */
+const MAX_PIXELS = 3_400_000
 
 /**
  * The 3D sea journey behind the page: a boat sails from island to island as the page scrolls, in one
  * continuous camera move. Returns null without usable WebGL; the painted CSS sea then stays.
  */
-export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOptions): Promise<VoyageHandle | null> {
+export async function createVoyage(
+  canvas: HTMLCanvasElement | OffscreenCanvas,
+  options: VoyageOptions,
+  events: VoyageEvents,
+): Promise<VoyageControls | null> {
   let renderer: WebGLRenderer
   try {
     // No graphics card means no scene; the painted sea is kinder to those devices.
-    const context = canvas.getContext('webgl2', { alpha: false, antialias: true, stencil: false, failIfMajorPerformanceCaveat: true })
+    const context = (canvas as HTMLCanvasElement).getContext('webgl2', { alpha: false, antialias: true, stencil: false, failIfMajorPerformanceCaveat: true })
     if (!context) return null
     renderer = new WebGLRenderer({ canvas, context, antialias: true })
   } catch {
     return null
   }
-  const still = options.reducedMotion
-  const small = window.matchMedia('(max-width: 820px)').matches
-  // Chromium reports memory in GB. On modest computers a lighter picture matters more than a sharper one.
-  const modest = ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4
+  const { still, small } = options
   // Checking for shader errors makes the browser wait for the graphics card; only useful while developing.
   renderer.debug.checkShaderErrors = import.meta.env.DEV
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap
+  renderer.shadowMap.autoUpdate = false
 
   const scene = new Scene()
   const camera = new PerspectiveCamera(36, 1, 1, 1000)
@@ -87,17 +113,22 @@ export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOpt
     haze: { value: new Color() },
     hazeRange: { value: new Vector2(95, 330) },
     night: { value: options.day ? 0 : 1 },
+    grain: { value: createGrain(random(5)) },
+    top: { value: new Color() },
+    sun: { value: new Color() },
+    toSun: { value: new Vector3() },
   }
+  setGrain(shared.grain.value)
   // Solid things fade into the horizon like the water does.
   const fog = new Fog('#ffffff', shared.hazeRange.value.x, shared.hazeRange.value.y)
   scene.fog = fog
   const sky = createSky(shared)
   const line = createRouteLine(shared, route)
-  scene.add(sky.mesh, line.mesh)
+  scene.add(sky, line.mesh)
 
   const sun = new DirectionalLight('#ffffff', 2.4)
   sun.castShadow = true
-  sun.shadow.mapSize.setScalar(small || modest ? 1024 : 2048)
+  sun.shadow.mapSize.setScalar(small ? 1024 : 2048)
   sun.shadow.camera.left = sun.shadow.camera.bottom = -30
   sun.shadow.camera.right = sun.shadow.camera.top = 30
   sun.shadow.camera.far = 160
@@ -125,7 +156,9 @@ export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOpt
     island.group.position.y = 0.35
     return island
   }
-  const first = clamp(Math.round(currentStop()), 0, lastStop)
+  let { width, height, density, pinned } = options.view
+  let scroll = options.scroll
+  const first = clamp(Math.round(voyageAt(scroll, pinned)), 0, lastStop)
   islands[first] = buildIsland(first)
   scene.add(islands[first].group)
 
@@ -143,34 +176,7 @@ export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOpt
   const water = createWater(shared, shores, stones.drops)
   scene.add(water.mesh)
 
-  // Clouds and gulls ----------------------------------------------------------------------------
-  const cloudMaterial = new MeshLambertMaterial({ vertexColors: true })
-  const clouds: Group[] = []
-  const rand = random(21)
-  const puffs = [0, 1, 2].map((kind) => {
-    const kit = new Kit()
-    for (let i = 0; i < 6 + kind; i++) {
-      const x = (i - 3 - kind / 2) * 3.1
-      const size = 3.6 - Math.abs(x) * 0.17 + rand() * 1.2
-      kit.add(ball(size, 2), '#ffffff', { at: [x, rand() * 1.3, (rand() - 0.5) * 3], scale: [1.15, 0.68, 1] })
-    }
-    const cloud = kit.build()
-    cloud.traverse((part) => {
-      if (part instanceof Mesh) {
-        part.material = cloudMaterial
-        part.castShadow = part.receiveShadow = false
-      }
-    })
-    return cloud
-  })
-  for (let i = 0; i < 26; i++) {
-    const cloud = puffs[i % 3].clone()
-    const side = i % 2 ? 1 : -1
-    cloud.position.set(side * (58 + rand() * 95), 34 + rand() * 24, 10 - i * ((lastStop * 74 + 150) / 26) - rand() * 18)
-    cloud.scale.setScalar(0.8 + rand() * 1.1)
-    clouds.push(cloud)
-    scene.add(cloud)
-  }
+  // Gulls ---------------------------------------------------------------------------------------
   const gullMaterial = new MeshBasicMaterial({ color: '#ffffff', side: DoubleSide })
   const wingShape = new BufferGeometry()
   wingShape.setAttribute('position', new BufferAttribute(new Float32Array([0, 0, -0.32, 0, 0, 0.34, 1.15, 0.12, 0.05, 1.15, 0.12, 0.05, 0, 0, 0.34, 1.9, -0.04, 0.42]), 3))
@@ -188,51 +194,30 @@ export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOpt
   })
 
   // State ---------------------------------------------------------------------------------------
-  let pinned: Pinned[] = []
-  let width = 0
-  let height = 0
+  const quality = new Quality()
   let portrait = false
-  let quality = 1
+  let visible = true
   let at = first
   let night = shared.night.value
   let nightGoal = night
   let raf = 0
   let running = false
   let shown = false
+  let drawn = 0
+  /** How long the page itself takes per frame, while it is being scrolled. */
+  const page = { ms: 0, until: 0 }
   let last = 0
-  let average = 16
-  let settled = 0
   let destroyed = false
   const pointer = new Vector2()
   const lean = new Vector2()
 
-  function currentStop() {
-    return voyageAt(window.scrollY, measure())
-  }
-
-  function measure(): Pinned[] {
-    const view = window.innerHeight
-    return options.steps.map((step) => {
-      const box = step.getBoundingClientRect()
-      const start = box.top + window.scrollY
-      return { start, end: start + Math.max(0, box.height - view) }
-    })
-  }
-
   const resize = () => {
-    const w = canvas.clientWidth || window.innerWidth
-    const h = canvas.clientHeight || window.innerHeight
-    pinned = measure()
-    let ratio = Math.min(window.devicePixelRatio || 1, small ? 1.75 : 2) * quality
-    const most = modest ? MAX_PIXELS / 2 : MAX_PIXELS
-    if (w * h * ratio * ratio > most) ratio = Math.sqrt(most / (w * h))
-    if (w === width && h === height && Math.abs(renderer.getPixelRatio() - ratio) < 0.01) return
-    width = w
-    height = h
-    portrait = w / h < 0.95
+    let ratio = Math.min(density, 2) * quality.scale
+    if (width * height * ratio * ratio > MAX_PIXELS) ratio = Math.sqrt(MAX_PIXELS / (width * height))
+    portrait = width / height < 0.95
     renderer.setPixelRatio(ratio)
-    renderer.setSize(w, h, false)
-    camera.aspect = w / h
+    renderer.setSize(width, height, false)
+    camera.aspect = width / height
     camera.fov = portrait ? 46 : 36
     draw()
   }
@@ -251,19 +236,16 @@ export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOpt
   const paint = (progress: number) => {
     colorOf('horizon', progress, shared.haze.value)
     fog.color.copy(shared.haze.value)
-    colorOf('top', progress, sky.uniforms.top.value)
-    colorOf('sun', progress, sky.uniforms.sun.value)
+    colorOf('top', progress, shared.top.value)
+    colorOf('sun', progress, shared.sun.value)
     colorOf('deep', progress, water.uniforms.deep.value)
     colorOf('shallow', progress, water.uniforms.shallow.value)
-    colorOf('sun', progress, water.uniforms.glint.value).multiplyScalar(0.55 + 0.1 * night)
     colorOf('sunlight', progress, sun.color)
     colorOf('bounce', progress, fill.color)
     colorOf('ground', progress, fill.groundColor)
     sun.intensity = 2.5 - 1.1 * night
     fill.intensity = 1.55 + 0.1 * night
     glowing.color.setScalar(0.86 + 0.24 * night)
-    cloudMaterial.emissive.copy(shared.haze.value).multiplyScalar(0.42 - 0.2 * night)
-    cloudMaterial.color.setScalar(1 - 0.5 * night)
     gullMaterial.color.setScalar(1 - 0.45 * night)
     line.uniforms.ahead.value.set('#ffffff')
     line.uniforms.done.value.set('#ffffff').lerp(tint.a.set('#7ff0e0'), night)
@@ -271,7 +253,6 @@ export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOpt
     beam.color.set('#ffffff').lerp(tint.a.set('#7ff0e0'), night)
   }
 
-  const toSun = new Vector3()
   const lightWay = new Vector3()
   const focus = new Vector3()
   const spot = new Vector3()
@@ -340,11 +321,9 @@ export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOpt
     camera.updateMatrixWorld()
 
     // The sun stands high in the first half and sinks towards the end.
-    toSun.set(0.2, 0.165 - 0.085 * progress, -1).normalize()
-    sky.uniforms.toSun.value.copy(toSun)
-    sky.mesh.position.copy(camera.position)
-    water.uniforms.light.value.copy(toSun)
-    water.mesh.position.set(Math.round(focus.x / 8) * 8, 0, Math.round(focus.z / 8) * 8)
+    shared.toSun.value.set(0.2, 0.165 - 0.085 * progress, -1).normalize()
+    sky.position.copy(camera.position)
+    water.follow(focus.x, focus.z)
     lightWay.set(0.55, 0.95 - 0.3 * progress, 0.42).normalize()
     sun.target.position.set(focus.x, 0, focus.z)
     sun.position.copy(sun.target.position).addScaledVector(lightWay, 80)
@@ -358,21 +337,13 @@ export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOpt
       wings[1].rotation.z = -flap
     }
 
+    // Shadows move slowly; every third picture is often enough.
+    renderer.shadowMap.needsUpdate = still || drawn++ % 3 === 0
     renderer.render(scene, camera)
     if (!shown) {
       shown = true
-      options.onReady?.()
+      events.ready()
     }
-  }
-
-  /** Fewer pixels when frames take too long; more again when there is room. */
-  const adapt = (now: number, dt: number) => {
-    average += (dt - average) * 0.05
-    if (now - settled < 2000) return
-    if (average > 27 && quality > 0.5) quality *= 0.82
-    else return
-    settled = now
-    resize()
   }
 
   const frame = (now: number) => {
@@ -383,21 +354,20 @@ export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOpt
     time += dt / 1000
     night += (nightGoal - night) * (1 - Math.exp(-dt / 420))
     // The page may be scrolled in steps (touch, keyboard); the boat always glides.
-    const goal = voyageAt(window.scrollY, pinned)
+    const goal = voyageAt(scroll, pinned)
     at += (goal - at) * (1 - Math.exp(-dt / 130))
     if (Math.abs(goal - at) < 0.0002) at = goal
     lean.lerp(pointer, 1 - Math.exp(-dt / 500))
-    clouds.forEach((cloud, i) => (cloud.position.x += (dt / 1000) * (0.35 + (i % 4) * 0.12)))
     rock *= Math.exp(-dt / 700)
     stones.update(time, night, (at, strength) => {
       rock = Math.min(1, rock + strength * clamp(1 - at.distanceTo(boat.group.position) / 14))
     })
-    adapt(now, dt)
-    draw()
+    if (quality.sample(now < page.until ? Math.max(dt, page.ms) : dt, now)) resize()
+    else draw()
   }
 
   const start = () => {
-    if (running || still || document.hidden || destroyed) return
+    if (running || still || !visible || destroyed) return
     running = true
     last = performance.now()
     raf = requestAnimationFrame(frame)
@@ -411,7 +381,7 @@ export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOpt
     if (!still) return
     cancelAnimationFrame(raf)
     raf = requestAnimationFrame(() => {
-      at = Math.round(voyageAt(window.scrollY, pinned))
+      at = Math.round(voyageAt(scroll, pinned))
       night = nightGoal
       draw()
     })
@@ -420,20 +390,9 @@ export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOpt
   // A click or tap on open water throws a stone there. Anything else on the page keeps its click.
   const sea = new Plane(new Vector3(0, 1, 0), 0)
   const ray = new Raycaster()
-  const press = { x: 0, y: 0, at: 0 }
-  let thrown = 0
-  const onDown = (event: PointerEvent) => {
-    press.x = event.clientX
-    press.y = event.clientY
-    press.at = event.isPrimary && event.button === 0 ? performance.now() : 0
-  }
-  const onUp = (event: PointerEvent) => {
-    // Not a drag, a scroll or a long press.
-    if (performance.now() - press.at > 500 || Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) return
-    if (!running || !shown || !(event.target instanceof Element) || event.target.closest(notSea)) return
-    const box = canvas.getBoundingClientRect()
-    const x = ((event.clientX - box.left) / box.width) * 2 - 1
-    ray.setFromCamera(new Vector2(x, 1 - ((event.clientY - box.top) / box.height) * 2), camera)
+  const press = (x: number, y: number) => {
+    if (!running || !shown) return
+    ray.setFromCamera(new Vector2(x, y), camera)
     const aim = ray.ray.intersectPlane(sea, new Vector3())
     const far = aim?.distanceTo(camera.position) ?? Infinity
     if (!aim || far > 190) return
@@ -443,43 +402,20 @@ export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOpt
     // It comes from the viewer's hand, just below the picture.
     ray.setFromCamera(new Vector2(x * 0.5, -1.25), camera)
     stones.throwAt(ray.ray.at(12, new Vector3()), aim, time)
-    canvas.dataset.stones = String(++thrown)
+    events.thrown()
   }
 
-  const onVisibility = () => (document.hidden ? stop() : start())
-  const onPointer = (event: PointerEvent) => {
-    if (event.pointerType === 'mouse') pointer.set((event.clientX / window.innerWidth) * 2 - 1, (event.clientY / window.innerHeight) * 2 - 1)
-  }
   const onLost = (event: Event) => {
     event.preventDefault()
     stop()
   }
   const onRestored = () => (still ? drawStill() : start())
-  const sizes = new ResizeObserver(() => {
-    resize()
-    drawStill()
-  })
-  sizes.observe(canvas)
-  sizes.observe(document.body)
-  window.addEventListener('scroll', drawStill, { passive: true })
-  document.addEventListener('visibilitychange', onVisibility)
-  if (!still) {
-    window.addEventListener('pointermove', onPointer, { passive: true })
-    window.addEventListener('pointerdown', onDown, { passive: true })
-    window.addEventListener('pointerup', onUp, { passive: true })
-  }
   canvas.addEventListener('webglcontextlost', onLost)
   canvas.addEventListener('webglcontextrestored', onRestored)
 
   const destroy = () => {
     destroyed = true
     stop()
-    sizes.disconnect()
-    window.removeEventListener('scroll', drawStill)
-    document.removeEventListener('visibilitychange', onVisibility)
-    window.removeEventListener('pointermove', onPointer)
-    window.removeEventListener('pointerdown', onDown)
-    window.removeEventListener('pointerup', onUp)
     canvas.removeEventListener('webglcontextlost', onLost)
     canvas.removeEventListener('webglcontextrestored', onRestored)
     scene.traverse((part) => {
@@ -488,32 +424,45 @@ export async function createVoyage(canvas: HTMLCanvasElement, options: VoyageOpt
     renderer.dispose()
   }
 
+  // Everything is built behind the painted sea, nearest first, so nothing stutters once the picture shows.
+  const order = places.map((_, i) => i).filter((i) => i !== first)
+  order.sort((a, b) => Math.abs(a - first) - Math.abs(b - first))
+  for (const i of order) {
+    await breathe()
+    const island = (islands[i] = buildIsland(i))
+    scene.add(island.group)
+  }
   // Let the graphics card prepare its programs in the background; drawing first would freeze the page.
   await renderer.compileAsync(scene, camera)
   resize()
   start()
   drawStill()
 
-  // Build the other islands one at a time, nearest first, so the page never freezes.
-  const order = places.map((_, i) => i).filter((i) => i !== first)
-  order.sort((a, b) => Math.abs(a - first) - Math.abs(b - first))
-  void (async () => {
-    for (const i of order) {
-      await breathe()
-      if (destroyed) return
-      const island = buildIsland(i)
-      await renderer.compileAsync(island.group, camera, scene)
-      if (destroyed) return
-      scene.add(island.group)
-      islands[i] = island
-    }
-    drawStill()
-  })()
-
   return {
-    setDay(day) {
+    view(next) {
+      const resized = next.width !== width || next.height !== height || next.density !== density
+      ;({ width, height, density, pinned } = next)
+      if (resized) resize()
+      drawStill()
+    },
+    scroll(y) {
+      scroll = y
+      drawStill()
+    },
+    day(day) {
       nightGoal = day ? 0 : 1
       drawStill()
+    },
+    lean: (x, y) => void pointer.set(x, y),
+    press,
+    pace(ms) {
+      page.ms = ms
+      page.until = performance.now() + 700
+    },
+    visible(next) {
+      visible = next
+      if (visible) start()
+      else stop()
     },
     destroy,
   }

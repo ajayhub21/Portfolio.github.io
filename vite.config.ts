@@ -43,6 +43,9 @@ export default defineConfig(({ command, isPreview }) => ({
     cssMinify: true,
     assetsInlineLimit: 2048,
   },
+  worker: {
+    format: 'es',
+  },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],

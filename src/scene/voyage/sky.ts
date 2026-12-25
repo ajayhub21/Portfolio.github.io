@@ -1,4 +1,4 @@
-import { BackSide, Color, Mesh, ShaderMaterial, SphereGeometry, Vector3 } from 'three'
+import { BackSide, Mesh, ShaderMaterial, SphereGeometry } from 'three'
 import type { SharedUniforms } from './water'
 
 /** Colours of one moment: morning, noon or evening, by day or by night. */
@@ -25,17 +25,42 @@ export const moonlight: Hour[] = [
   { top: '#0a0f2c', horizon: '#453f78', deep: '#101f45', shallow: '#2a5f86', sun: '#f1eeff', sunlight: '#b0b4f0', bounce: '#4a4a8c', ground: '#17193c' },
 ]
 
-export function createSky(shared: SharedUniforms) {
-  const uniforms = {
-    ...shared,
-    top: { value: new Color() },
-    sun: { value: new Color() },
-    toSun: { value: new Vector3() },
+/** The sky in any direction. The dome is painted with it, and the water mirrors it. */
+export const skyGLSL = /* glsl */ `
+  uniform vec3 top;
+  uniform vec3 haze;
+  uniform vec3 sun;
+  uniform vec3 toSun;
+  uniform float night;
+  uniform float time;
+  uniform sampler2D grain;
+
+  // Fair-weather clouds on a high flat layer; x is how much cloud, y how brightly it is lit.
+  vec2 cloudsAt(vec3 d) {
+    vec2 uv = d.xz / (d.y + 0.2) * vec2(0.23, 0.3) + time * vec2(0.0006, 0.0003);
+    float shape = texture2D(grain, uv).b * 0.72 + texture2D(grain, uv * 3.7 + 0.31).b * 0.28;
+    float towards = texture2D(grain, uv + toSun.xz * 0.02).b * 0.72 + texture2D(grain, uv * 3.7 + 0.31 + toSun.xz * 0.03).b * 0.28;
+    float cover = smoothstep(0.5, 0.66, shape) * smoothstep(0.015, 0.09, d.y);
+    return vec2(cover, clamp(0.72 + (shape - towards) * 4.0 - max(shape - 0.62, 0.0) * 1.1, 0.0, 1.0));
   }
+
+  vec3 skyAt(vec3 d, vec2 cloud) {
+    vec3 color = mix(haze, top, pow(clamp(d.y * 2.1, 0.0, 1.0), 0.72));
+    float facing = max(dot(d, toSun), 0.0);
+    // The glow dies out towards the horizon, where the sea's haze has to meet the same colour.
+    float halo = (pow(facing, 240.0) * 0.4 + pow(facing, 20.0) * 0.2) * smoothstep(0.0, 0.16, d.y);
+    color = mix(color, sun, halo * mix(1.0, 0.7, night));
+    vec3 lit = mix(mix(top, haze, 0.75) * 0.9, vec3(1.0, 0.99, 0.97) + sun * 0.06, cloud.y);
+    lit = mix(lit, mix(top, haze, 0.9) * (0.7 + 0.8 * cloud.y), night);
+    return mix(color, lit, cloud.x * mix(0.94, 0.6, night));
+  }
+`
+
+export function createSky(shared: SharedUniforms) {
   const mesh = new Mesh(
     new SphereGeometry(800, 32, 20),
     new ShaderMaterial({
-      uniforms,
+      uniforms: { ...shared },
       side: BackSide,
       depthWrite: false,
       vertexShader: /* glsl */ `
@@ -46,31 +71,23 @@ export function createSky(shared: SharedUniforms) {
         }
       `,
       fragmentShader: /* glsl */ `
-        uniform vec3 top;
-        uniform vec3 haze;
-        uniform vec3 sun;
-        uniform vec3 toSun;
-        uniform float night;
-        uniform float time;
         varying vec3 way;
+        ${skyGLSL}
         float hash(vec3 p) { return fract(sin(dot(p, vec3(41.3, 289.1, 97.7))) * 43758.5); }
         void main() {
           vec3 d = normalize(way);
-          vec3 color = mix(haze, top, pow(clamp(d.y * 1.55, 0.0, 1.0), 0.62));
-          float facing = max(dot(d, toSun), 0.0);
-          float disc = smoothstep(0.99825, 0.9986, facing);
-          float halo = pow(facing, 240.0) * 0.35 + pow(facing, 24.0) * 0.16;
-          // The glow dies out towards the horizon, where the sea's haze has to meet the same colour.
-          halo *= smoothstep(0.0, 0.16, d.y);
-          color = mix(color, sun, clamp(halo * mix(1.0, 0.7, night), 0.0, 1.0));
+          vec2 cloud = cloudsAt(d);
+          vec3 color = skyAt(d, cloud);
+          float clear = 1.0 - cloud.x;
           // The moon has a few soft grey seas.
-          float seas = 0.10 * smoothstep(0.5, 0.9, sin(d.x * 160.0) * sin(d.y * 190.0 + 1.0)) * night;
+          float disc = smoothstep(0.99825, 0.9986, dot(d, toSun)) * (0.35 + 0.65 * clear);
+          float seas = 0.22 * texture2D(grain, d.xy * 3.0).b * night;
           color = mix(color, sun * (1.0 - seas), disc);
           // Stars, twinkling slowly.
           vec3 cell = floor(d * 190.0);
-          float star = step(0.9968, hash(cell)) * smoothstep(0.04, 0.35, d.y) * night;
-          float dot_ = smoothstep(0.42, 0.1, length(fract(d * 190.0) - 0.5));
-          color += star * dot_ * (0.55 + 0.45 * sin(time * 1.3 + hash(cell + 3.0) * 40.0)) * (1.0 - disc);
+          float star = step(0.9968, hash(cell)) * smoothstep(0.04, 0.35, d.y) * night * clear;
+          float point = smoothstep(0.42, 0.1, length(fract(d * 190.0) - 0.5));
+          color += star * point * (0.55 + 0.45 * sin(time * 1.3 + hash(cell + 3.0) * 40.0)) * (1.0 - disc);
           gl_FragColor = vec4(color, 1.0);
           #include <colorspace_fragment>
         }
@@ -78,6 +95,7 @@ export function createSky(shared: SharedUniforms) {
     }),
   )
   mesh.frustumCulled = false
-  mesh.renderOrder = -1
-  return { mesh, uniforms }
+  // Last of the solid things, so it only costs work where nothing else covers it.
+  mesh.renderOrder = 2
+  return mesh
 }

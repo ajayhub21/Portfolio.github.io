@@ -15,6 +15,8 @@ Live at **https://ajayhub21.github.io/Portfolio.github.io/**.
 
 No router or state library: the page is a single document with hash links and local
 component state. The 3D scene is a separate download that starts after the words are on screen.
+It runs in a web worker, so drawing never holds up scrolling or clicks, and it lowers its sharpness a little only when the
+graphics card can't keep up (`scene/voyage/quality.ts`).
 Without a GPU a painted sea stays instead. Visitors who prefer reduced motion get one still view per
 stop, and Lenis is off.
 

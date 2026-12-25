@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { stops } from '../../data/voyage'
+import { announceGraphics } from '../../lib/graphics'
 import { getTheme, useTheme } from '../../lib/theme'
-import type { VoyageHandle } from '../../scene/voyage/voyage'
+import { startVoyage, type Host } from '../../scene/voyage/host'
 import styles from './VoyageBackground.module.css'
 
 /**
@@ -9,9 +10,9 @@ import styles from './VoyageBackground.module.css'
  * download that starts once the page itself is up, and fades in over it.
  */
 export function VoyageBackground() {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const voyageRef = useRef<VoyageHandle | null>(null)
-  const [ready, setReady] = useState(false)
+  const sceneRef = useRef<HTMLDivElement>(null)
+  const voyageRef = useRef<Host | null>(null)
+
   const theme = useTheme()
 
   useEffect(() => {
@@ -19,43 +20,31 @@ export function VoyageBackground() {
   }, [theme])
 
   useEffect(() => {
-    let cancelled = false
+    // A canvas can be handed to the scene only once, so every start gets a new one.
+    const canvas = document.createElement('canvas')
+    canvas.className = styles.canvas
+    canvas.dataset.engine = 'voyage'
+    sceneRef.current?.append(canvas)
     const begin = window.setTimeout(() => {
-      import('../../scene/voyage/voyage')
-        .then(({ createVoyage }) => {
-          const canvas = canvasRef.current
-          if (cancelled || !canvas) return null
-          return createVoyage(canvas, {
-            stops,
-            steps: stops.flatMap(({ id }) => document.querySelector<HTMLElement>(`[data-stop="${id}"]`) ?? []),
-            day: getTheme() === 'light',
-            reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-            onReady: () => setReady(true),
-          })
-        })
-        .then((voyage) => {
-          if (!voyage) return
-          if (cancelled) return voyage.destroy()
-          voyageRef.current = voyage
-          // The theme may have changed while the scene was loading.
-          voyage.setDay(getTheme() === 'light')
-        })
-        // The download failed: the painted sea stays.
-        .catch(() => undefined)
+      voyageRef.current = startVoyage(canvas, stops, getTheme() === 'light', () => {
+        canvas.dataset.ready = 'true'
+        announceGraphics()
+
+      })
     }, 60)
 
     return () => {
-      cancelled = true
       window.clearTimeout(begin)
       voyageRef.current?.destroy()
       voyageRef.current = null
+      canvas.remove()
     }
   }, [])
 
   return (
-    <div className={styles.scene} aria-hidden="true">
+    <div ref={sceneRef} className={styles.scene} aria-hidden="true">
+
       <div className={styles.fallback} />
-      <canvas ref={canvasRef} className={styles.canvas} data-ready={ready || undefined} />
     </div>
   )
 }

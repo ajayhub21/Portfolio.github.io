@@ -1,5 +1,5 @@
 import { InstancedMesh, Matrix4, MeshBasicMaterial, Vector3, Vector4, type Color, type Scene } from 'three'
-import { Kit, ball, rough } from './kit'
+import { C, Kit, ball, boulder, rough } from './kit'
 
 /** Rings on the water that can be seen at once. */
 export const DROPS = 12
@@ -25,7 +25,7 @@ export function createStones(scene: Scene, shores: Vector3[], level: (x: number,
   let nextDrop = 0
 
   const stones = Array.from({ length: 4 }, (_, i) => {
-    const model = new Kit().add(rough(ball(0.42), 0.1, i), '#7d8790', { scale: [1.2, 0.7, 1] }).build()
+    const model = new Kit().add(rough(boulder(0.42), 0.1, i), C.rock, { scale: [1.2, 0.7, 1] }).build()
     model.visible = false
     scene.add(model)
     return { model, path: [] as { from: Vector3; to: Vector3; height: number; start: number; end: number; strength: number }[] }
